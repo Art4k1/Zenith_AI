@@ -1,0 +1,3067 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zenith AI</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.0/mammoth.browser.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F5F1EA;
+    --bg-soft: #EEE8DD;
+    --text: #2D2A26;
+    --muted: #857F73;
+    --accent: #C96442;
+    --accent-soft: #F0DBCF;
+    --border: #E3DBCC;
+    --white: #FFFFFF;
+    --danger: #A23B2C;
+  }
+
+  body.dark-mode {
+    --bg: #141414;
+    --bg-soft: #1E1E1E;
+    --text: #E5E5E5;
+    --muted: #909090;
+    --accent: #D97352;
+    --accent-soft: #3A251E;
+    --border: #2C2C2C;
+    --white: #242424;
+    --danger: #E55347;
+  }
+  
+  *{
+    box-sizing:border-box; 
+    margin:0; 
+    padding:0;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    -khtml-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+  }
+
+  input, textarea, select {
+    -webkit-user-select: text;
+    -khtml-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    user-select: text;
+  }
+
+  html,body{height:100%; height:100dvh;}
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+    min-height:100dvh;
+    overflow:hidden;
+    position: relative;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  /* Header */
+  .head{
+    padding:14px 20px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    border-bottom:1px solid var(--border);
+    flex-shrink:0;
+    padding-top: calc(14px + env(safe-area-inset-top));
+    background: var(--bg);
+    z-index: 10;
+  }
+
+  .menu-toggle-btn {
+    flex: 0 0 32px;
+    align-self: center;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 32px;
+    height: 32px;
+    padding: 4px;
+    border-radius: 6px;
+    transition: background 0.2s;
+  }
+  .menu-toggle-btn:hover { background: var(--bg-soft); }
+  .menu-toggle-btn span {
+    display: block;
+    width: 100%;
+    height: 2px;
+    background-color: var(--text);
+    border-radius: 2px;
+  }
+
+  .logo{
+    width:32px; height:32px;
+    border-radius:7px;
+    background: var(--accent);
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0;
+  }
+  .logo svg{width:16px; height:16px; display:block;}
+  .head > div:not(.head-right) { align-self:center; }
+  .head-title{ line-height:1.15;
+    font-family:'Source Serif 4', serif;
+    font-weight:700;
+    font-size:17px;
+    color: var(--text);
+  }
+  .head-sub{
+    font-size:12px;
+    color: var(--muted);
+  }
+
+  .head-right {
+    margin-left: auto;
+    flex-direction: row-reverse;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Sidebar Drawer */
+  .sidebar-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.4);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    z-index: 90;
+  }
+  .sidebar-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    width: 420px;
+    max-width: 90vw;
+    background: var(--bg-soft);
+    border-right: 1px solid var(--border);
+    z-index: 100;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    padding: calc(16px + env(safe-area-inset-top)) 16px 16px;
+  }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  /* Боковое меню: ПК 420px, планшет 360px, телефон — по ширине экрана */
+  @media (max-width: 1100px) { .sidebar { width: 360px; } }
+  @media (max-width: 600px) { .sidebar { width: min(86vw, 340px); } }
+  @media (max-width: 360px) { .sidebar { width: 88vw; } }
+
+  .sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .btn-new-chat {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-new-chat:hover { background: var(--bg); }
+
+  .sidebar-search {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--text);
+    font-size: 13px;
+    outline: none;
+    margin-bottom: 10px;
+  }
+  .sidebar-search::placeholder { color: var(--muted); }
+
+  .sidebar-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 10px 0;
+  }
+
+  .chat-list-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+    padding: 0 4px;
+  }
+
+  .chat-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .chat-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text);
+    transition: background 0.15s;
+  }
+  .chat-item:hover { background: rgba(0,0,0,0.04); }
+  body.dark-mode .chat-item:hover { background: rgba(255,255,255,0.05); }
+  .chat-item.active { background: var(--white); font-weight: 600; border: 1px solid var(--border); }
+  
+  .chat-item-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+    margin-right: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pin-badge {
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .chat-item-actions {
+    display: none;
+    gap: 2px;
+  }
+  .chat-item:hover .chat-item-actions,
+  .chat-item.active .chat-item-actions {
+    display: flex;
+  }
+
+  .icon-btn {
+    width:32px;
+    height:32px;
+    flex:0 0 32px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.15s, background 0.15s;
+  }
+  .icon-btn:hover { color: var(--text); background: rgba(0,0,0,0.06); }
+  body.dark-mode .icon-btn:hover { background: rgba(255,255,255,0.08); }
+  .icon-btn.danger:hover { color: var(--danger); }
+  .icon-btn.pinned { color: var(--accent); }
+  .icon-btn svg { width: 18px; height: 18px; display:block; overflow:visible; }
+
+  /* Profile block */
+  .profile-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .profile-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .profile-info { flex: 1; min-width: 0; }
+  .profile-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .profile-status { font-size: 11px; color: var(--muted); }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    top:0; left:0; right:0; bottom:0;
+    background: rgba(20,18,16,0.82); backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    padding: 20px;
+  }
+  .modal-backdrop.active { opacity: 1; pointer-events: auto; }
+  body.api-first-run #apiSettingsModal{background:var(--bg);backdrop-filter:none}
+  body.api-first-run #apiSettingsModal .modal{box-shadow:0 18px 60px rgba(0,0,0,.35)}
+  /* Первый экран входа полностью закрывает интерфейс приложения */
+  #authModal{background:#141210;backdrop-filter:none;z-index:500}
+  
+  .modal {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    width: 100%;
+    max-width: 380px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  }
+  .modal h3 { font-family: 'Source Serif 4', serif; font-size: 20px; margin-bottom: 8px; }
+  .modal p { font-size: 14px; color: var(--muted); margin-bottom: 16px; line-height: 1.4; }
+  /* Окно настроек: размеры отдельно для ПК / планшета / телефона */
+  .api-settings-modal { display: flex; flex-direction: column; overflow: hidden; max-width: none; padding: 24px 28px; box-sizing: border-box; }
+  .api-settings-modal > h3, .api-settings-modal > p { flex: none; }
+  .api-modal-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; padding: 0 4px 4px 0; }
+  .api-col { min-width: 0; }
+  .api-col > .api-section-title:first-child { margin-top: 0; }
+  .api-settings-modal .error-text { flex: none; }
+  .api-settings-modal .modal-actions { flex: none; padding-top: 14px; margin-top: 6px; border-top: 1px solid var(--border); }
+  .api-settings-modal .modal-input, .api-settings-modal select { font-size: 14px; }
+
+  /* ПК (от 1101px): ~60% экрана, но с разумными пределами для больших мониторов */
+  @media (min-width: 1101px) {
+    .api-settings-modal { width: 92vw; min-width: 760px; max-width: 1900px; height: 82vh; height: 82dvh; min-height: 560px; max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); }
+  }
+  /* Планшет (761–1100px): шире, две колонки сохраняем */
+  @media (min-width: 761px) and (max-width: 1100px) {
+    .api-settings-modal { width: 84vw; height: auto; max-height: 88vh; max-height: 88dvh; padding: 22px 24px; }
+    .api-modal-body { gap: 22px; }
+  }
+  /* Телефон и узкие окна (до 760px): почти весь экран, одна колонка */
+  @media (max-width: 760px) {
+    #apiSettingsModal { padding: 10px; padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); padding-bottom: max(10px, env(safe-area-inset-bottom)); padding-top: max(10px, env(safe-area-inset-top)); }
+    .api-settings-modal { width: 100%; height: auto; max-height: 94vh; max-height: 94dvh; padding: 18px 16px 14px; border-radius: 14px; }
+    .api-modal-body { grid-template-columns: 1fr; gap: 0; padding-right: 0; }
+    .api-settings-modal .modal-input, .api-settings-modal select { font-size: 16px; } /* без авто-зума в iOS */
+    .api-settings-modal .modal-actions { gap: 8px; }
+    .api-settings-modal .modal-actions .btn-modal { flex: 1; }
+    .api-stat strong { font-size: 19px; }
+  }
+  /* Телефон в горизонтальном положении: мало высоты */
+  @media (max-height: 520px) and (orientation: landscape) {
+    .api-settings-modal { max-height: 100vh; max-height: 100dvh; padding: 14px 18px 10px; }
+    .api-settings-modal > p { display: none; }
+  }
+  .settings-label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:2px 0 6px; }
+  .settings-note { font-size:11px; line-height:1.45; color:var(--muted); margin:0 0 14px; }
+  .api-settings-modal .modal-input { margin-bottom:10px; }
+  
+  .modal-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 12px;
+    outline: none;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .modal-input:focus { border-color: var(--accent); }
+
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+  .btn-modal {
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+  }
+  .btn-modal.primary { background: var(--accent); color: #fff; }
+  .btn-modal.primary:hover { opacity: 0.9; }
+  .btn-modal.secondary { background: var(--bg-soft); color: var(--text); }
+  .btn-modal.danger { background: var(--danger); color: #fff; }
+
+  .error-text { color: var(--danger); font-size: 12px; margin-bottom: 10px; display: none; }
+
+  /* Language selector */
+  .lang-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 340px;
+    overflow-y: auto;
+    margin: -4px -4px 4px;
+  }
+  .lang-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s;
+  }
+  .lang-item:hover { background: var(--bg-soft); }
+  .lang-item.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .lang-item .check {
+    color: var(--accent);
+    display: none;
+  }
+  .lang-item.active .check { display: inline-flex; }
+  .lang-item .check svg { width: 15px; height: 15px; }
+
+  /* Chat column */
+  .chat-wrap{
+    flex:1 1 auto;
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    padding: 32px 20px 20px;
+  }
+  .chat-col{
+    width:100%;
+    max-width:720px;
+    display:flex;
+    flex-direction:column;
+    gap:26px;
+  }
+
+  .empty{
+    margin:auto;
+    text-align:center;
+    max-width:480px;
+    padding-top:8vh;
+  }
+  .empty h1{
+    font-family:'Source Serif 4', serif;
+    font-weight:600;
+    font-size:28px;
+    color: var(--text);
+    margin-bottom:12px;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  .empty p{
+    color: var(--muted);
+    font-size:14.5px;
+    line-height:1.6;
+    font-weight: 400;
+  }
+
+  .msg{display:flex; gap:12px; align-items:flex-start; min-width:0;}
+  .msg.user{flex-direction:row-reverse;}
+
+  .avatar{
+    width:28px; height:28px;
+    border-radius:6px;
+    flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px;
+    font-weight:700;
+    margin-top:2px;
+  }
+  .avatar.ai{background: var(--accent); color:#fff;}
+  .avatar.user{background: #DED6C4; color: #2D2A26;}
+  body.dark-mode .avatar.user { background: #3F3F46; color: #E5E5E5; }
+
+  .msg-wrap{
+    min-width:0;
+    max-width:82%;
+    display:flex;
+    flex-direction:column;
+  }
+  .msg.user .msg-wrap{align-items:flex-end;}
+
+  .msg-body{
+    min-width:0;
+    max-width:100%;
+    font-size:15px;
+    line-height:1.65;
+  }
+  .msg.ai .msg-body{
+    color: var(--text);
+    background: var(--bg-soft);
+    border:1px solid var(--border);
+    padding:12px 15px;
+    border-radius:14px;
+    border-top-left-radius:4px;
+  }
+  .msg.user .msg-body{
+    background: var(--accent-soft);
+    padding:10px 14px;
+    border-radius:14px;
+    border-top-right-radius:4px;
+    color: var(--text);
+  }
+  .msg-body p{white-space:pre-wrap; overflow-wrap:break-word;}
+  .msg-body p:not(:last-child){margin-bottom:8px;}
+  .msg-body strong{font-weight:700; color: inherit;}
+  .msg-body em{font-style:italic;}
+  .msg-body code{
+    background: var(--bg-soft);
+    border:1px solid var(--border);
+    padding:1px 5px;
+    border-radius:4px;
+    font-family:'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+    font-size:0.9em;
+  }
+  .msg-body h1, .msg-body h2, .msg-body h3, .msg-body h4, .msg-body h5, .msg-body h6{
+    font-family:'Source Serif 4', serif;
+    font-weight:700;
+    line-height:1.35;
+    margin:10px 0 6px;
+  }
+  .msg-body h1:first-child, .msg-body h2:first-child, .msg-body h3:first-child,
+  .msg-body h4:first-child, .msg-body h5:first-child, .msg-body h6:first-child{margin-top:0;}
+  .msg-body h1{font-size:1.35em;}
+  .msg-body h2{font-size:1.2em;}
+  .msg-body h3{font-size:1.08em;}
+  .msg-body h4, .msg-body h5, .msg-body h6{font-size:1em;}
+  .msg-body ul, .msg-body ol{
+    margin:6px 0 6px 1.3em;
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+  }
+  .msg-body li{overflow-wrap:break-word;}
+  .msg-body blockquote{
+    margin:6px 0;
+    padding:4px 12px;
+    border-left:3px solid var(--accent);
+    color: var(--muted);
+    background: rgba(0,0,0,0.02);
+    border-radius:0 6px 6px 0;
+  }
+  body.dark-mode .msg-body blockquote{background: rgba(255,255,255,0.03);}
+  .msg-body a{
+    color: var(--accent);
+    text-decoration: underline;
+    word-break: break-word;
+  }
+  .msg-body a:hover{opacity:0.8;}
+
+  .stop-generation { background: var(--danger) !important; }
+  .message-time { color: var(--muted); font-size: 10px; margin-top: 3px; }
+  .msg-rating { display: inline-flex; gap: 4px; margin-left: 6px; }
+  .msg-rating button { border: 0; background: transparent; color: var(--muted); cursor: pointer; padding: 3px 5px; border-radius: 6px; }
+  .msg-rating button.active { color: var(--accent); background: var(--accent-soft); }
+  .message-meta { color: var(--muted); font-size: 10px; margin-top: 7px; }
+  .message-sources { margin-top: 12px; border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 12px; }
+  .message-sources summary { cursor: pointer; color: var(--muted); font-weight: 600; }
+  .message-sources ol { margin: 8px 0 0 18px; display: grid; gap: 7px; }
+  .message-sources a { color: var(--accent); text-decoration: none; }
+  .message-sources a:hover { text-decoration: underline; }
+  .message-sources small { display: block; color: var(--muted); margin-top: 2px; }
+  .msg-body table { border-collapse: collapse; display: block; overflow-x: auto; max-width: 100%; }
+  .msg-body th, .msg-body td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; }
+  .msg-body th { background: var(--bg-soft); }
+  .msg-body pre { overflow-x: auto; }
+  .msg-actions {
+    display: flex;
+    gap: 4px;
+    margin-top: 4px;
+    padding: 0 2px;
+  }
+  .msg.user .msg-actions {
+    justify-content: flex-end;
+  }
+  .msg-action-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-family: 'Inter', sans-serif;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .msg-action-btn:hover {
+    color: var(--text);
+    background: rgba(0,0,0,0.05);
+  }
+  body.dark-mode .msg-action-btn:hover {
+    background: rgba(255,255,255,0.08);
+  }
+  .msg-action-btn svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  /* Code block */
+  .code-block{
+    background:#1B1B1B;
+    border-radius:10px;
+    overflow:hidden;
+    margin:10px 0;
+    border:1px solid #2E2E2E;
+    max-width:100%;
+  }
+  .code-block-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:7px 12px;
+    background:#232323;
+    border-bottom:1px solid #2E2E2E;
+  }
+  .code-block-lang{
+    font-size:11px;
+    color:#9C9890;
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing:0.03em;
+  }
+  .code-block-actions{display:flex;align-items:center;gap:6px;}
+  .code-icon-btn{
+    background:none;
+    border:none;
+    color:#9C9890;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:4px;
+    font-size:11px;
+    font-family:'Inter', sans-serif;
+    padding:5px 7px;
+    border:1px solid #3B3B3B;
+    border-radius:6px;
+    background:#2B2B2B;
+    transition:background .15s,color .15s,border-color .15s;
+  }
+  .code-icon-btn:hover{color:#fff;background:#3A3A3A;border-color:#555;}
+  .code-icon-btn svg{width:13px; height:13px;}
+  .code-block pre{
+    margin:0;
+    padding:12px 14px;
+    overflow-x:auto;
+    min-width:0;
+  }
+  .code-block code{
+    background:none;
+    border:none;
+    padding:0;
+    color:#E8E4D9;
+    font-family:'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+    font-size:12.5px;
+    line-height:1.6;
+    white-space:pre;
+  }
+
+  /* Typing indicator */
+  .typing{
+    display:flex; 
+    gap:10px; 
+    padding:2px 0; 
+    align-items:center;
+  }
+  .typing-dots{
+    display:flex;
+    gap:4px;
+    align-items:center;
+    flex-shrink:0;
+  }
+  .typing-dots span{
+    width:6px; height:6px; border-radius:50%;
+    background: var(--muted);
+    animation: bounce 1.3s infinite ease-in-out;
+  }
+  .typing-dots span:nth-child(2){animation-delay:.15s;}
+  .typing-dots span:nth-child(3){animation-delay:.3s;}
+  .typing-text{
+    font-size:13px;
+    color: var(--muted);
+    line-height:1.4;
+    word-break:break-word;
+  }
+  @keyframes bounce{
+    0%,60%,100%{transform: translateY(0); opacity:.4;}
+    30%{transform: translateY(-4px); opacity:1;}
+  }
+
+  .error-body{color:var(--danger);}
+
+  /* Input dock & Controls */
+  .dock{
+    border-top:1px solid var(--border);
+    background: var(--bg);
+    padding:12px 20px calc(18px + env(safe-area-inset-bottom));
+    display:flex;
+    justify-content:center;
+    flex-shrink:0;
+  }
+  .dock-inner{
+    width:100%;
+    max-width:720px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  /* Dock control bar (Web search) */
+  .dock-control-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+    position: relative;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+  }
+  .dock-control-bar:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  .dock-control-bar.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--text);
+    font-weight: 600;
+  }
+  .dock-control-bar .tag {
+    background: var(--bg-soft);
+    color: var(--muted);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .dock-control-bar.active .tag {
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  .input-shell{
+    background: var(--white);
+    border:1px solid var(--border);
+    border-radius:22px;
+    padding:6px 8px 6px 8px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    transition: border-color .15s;
+  }
+  .input-shell:focus-within{border-color: var(--accent);}
+
+  button.attach-btn{
+    width:34px; height:34px;
+    border-radius:50%;
+    background: transparent;
+    border:none;
+    color: var(--muted);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    flex-shrink:0;
+    transition: background .15s, color .15s;
+  }
+  button.attach-btn:hover{background: var(--bg-soft); color: var(--text);}
+  button.attach-btn:disabled{cursor:not-allowed; opacity:0.5;}
+  button.attach-btn svg{width:18px; height:18px;}
+
+  .file-preview{
+    display:none;
+    align-items:center;
+    gap:8px;
+    padding:7px 10px;
+    background: var(--white);
+    border:1px solid var(--border);
+    border-radius:12px;
+    font-size:12.5px;
+    color: var(--text);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+  }
+  .file-preview-icon{color: var(--accent); display:flex; flex-shrink:0;}
+  .file-preview-icon svg{width:14px; height:14px;}
+  .file-preview-name{
+    flex:1;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    font-weight:600;
+  }
+  .file-preview-remove{
+    background:none;
+    border:none;
+    color: var(--muted);
+    cursor:pointer;
+    font-size:16px;
+    line-height:1;
+    padding:2px 5px;
+    border-radius:6px;
+    flex-shrink:0;
+  }
+  .file-preview-remove:hover{color: var(--danger); background: rgba(0,0,0,0.05);}
+
+  textarea{
+    flex:1;
+    resize:none;
+    border:none;
+    outline:none;
+    background:transparent;
+    font-family:'Inter', sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    color: var(--text);
+    height:24px;
+    max-height:160px;
+    padding:0;
+    display:block;
+  }
+  textarea::placeholder{color: var(--muted);}
+
+  button.send{
+    width:34px; height:34px;
+    border-radius:50%;
+    background: var(--accent);
+    border:none;
+    color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    flex-shrink:0;
+    transition: background .15s, transform .1s;
+  }
+  button.send:hover{opacity: 0.9;}
+  button.send:active{transform:scale(.94);}
+  button.send:disabled{background:#D8CFC0; cursor:not-allowed;}
+  body.dark-mode button.send:disabled{background:#4A4A4A;}
+  button.send svg{width:16px; height:16px;}
+
+  @media (max-width: 640px){
+    .head{padding:10px 14px; gap:8px;}
+    .chat-wrap{padding: 20px 12px 14px;}
+    .chat-col{gap:20px;}
+
+    .empty{padding-top:8vh;}
+    .empty h1{font-size:22px;}
+    .empty p{font-size:13px;}
+
+    .msg{gap:8px;}
+    .msg-wrap{max-width:88%;}
+    .msg-body{font-size:14.5px; padding:10px 12px;}
+    .avatar{width:24px; height:24px; font-size:10px;}
+
+    .dock{padding:10px 12px calc(14px + env(safe-area-inset-bottom));}
+    .input-shell{padding:5px 6px 5px 14px; border-radius:20px;}
+    textarea{font-size:16px;}
+    button.send{width:38px; height:38px;}
+
+    .code-block-lang{font-size:10px;}
+    .code-block code{font-size:12px;}
+  }
+
+  /* Чистая сегментированная навигация библиотеки */
+  .library-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin:10px 12px 12px;padding:4px;background:var(--bg-soft);border:1px solid var(--border);border-radius:10px;}
+  .library-filter{min-width:0;border:1px solid transparent;background:transparent;color:var(--muted);border-radius:7px;padding:8px 4px;font-size:11px;line-height:1.2;font-weight:600;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s,border-color .15s;}
+  .library-filter:hover{color:var(--text);background:rgba(128,128,128,.08)}
+  .library-filter.active{background:var(--white);color:var(--text);border-color:var(--border);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  body.dark-mode .library-filter.active{background:#2b2b2b;box-shadow:none}
+  .chat-list-title{display:flex;align-items:center;justify-content:space-between;padding:8px 14px 6px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .folder-list{padding:0 12px 8px;display:flex;flex-wrap:wrap;gap:6px;}
+  .folder-chip{border:1px solid var(--border);border-radius:8px;padding:6px 9px;font-size:11px;cursor:pointer;background:var(--white);color:var(--muted);transition:.15s;}
+  .folder-chip:hover,.folder-chip.active{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
+  .tiny-add{float:right;border:0;background:var(--accent-soft);color:var(--text);border-radius:6px;width:20px;height:20px;cursor:pointer}.folder-list{padding:0 12px 6px;display:flex;flex-wrap:wrap;gap:5px}.folder-chip{border:1px solid var(--border);border-radius:7px;padding:4px 7px;font-size:11px;cursor:pointer;background:transparent;color:var(--muted)}.folder-chip.active{background:var(--accent-soft);color:var(--text)}
+  .mode-bar{display:flex;align-items:center;gap:9px;margin:0 0 9px;color:var(--muted);font-size:12px}.mode-bar select{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 9px;font:inherit;outline:none}
+  .dock-control-bar{gap:12px;min-height:42px;padding:6px 9px 6px 13px;cursor:default}
+  .web-search-trigger{display:flex;align-items:center;gap:7px;min-width:0;flex:1;cursor:pointer;align-self:stretch}
+  .web-search-trigger strong{font-size:15px;color:var(--accent);line-height:1}
+  .dock-tools{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .dock-control-bar .tag{padding:3px 7px;font-size:10px;white-space:nowrap}
+  .mode-divider{height:22px;width:1px;background:var(--border);margin:0 2px}
+  .mode-inline-label{font-size:11px;color:var(--muted);white-space:nowrap}
+  .mode-inline-select{max-width:112px;border:1px solid var(--border);border-radius:7px;padding:5px 22px 5px 7px;background:var(--bg);color:var(--text);font:600 11px Inter,sans-serif;outline:none;cursor:pointer}
+  .mode-inline-select:focus{border-color:var(--accent)}
+  @media(max-width:520px){.dock-control-bar{padding:6px 8px;gap:6px}.dock-tools{gap:4px}.dock-control-bar .tag{display:none}.mode-inline-label{font-size:10px}.mode-inline-select{max-width:94px;font-size:10px;padding:5px 17px 5px 5px}.mode-divider{margin:0}}
+  .msg-footer{display:flex;align-items:center;gap:10px;margin-top:5px;flex-wrap:wrap}.msg-footer .msg-actions{margin-top:0;align-items:center}.msg-footer .msg-rating{height:24px}.msg-rating{display:inline-flex;gap:5px;align-items:center;margin:0;order:2}.msg-rating button{width:25px;height:24px;padding:3px;display:inline-flex;align-items:center;justify-content:center;border-radius:5px}.msg-rating svg{width:15px;height:15px}.msg-actions{display:flex;align-items:center;gap:12px;order:1}.message-time{font-size:10px}.branch-panel{margin:10px 0;padding:10px;border:1px solid var(--border);border-radius:10px;font-size:12px}.branch-panel button{margin:5px 5px 0 0;padding:5px 8px;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:6px;cursor:pointer}
+
+
+  .api-stats{border:1px solid var(--border);border-radius:12px;padding:12px;margin:12px 0 14px;background:var(--surface)}
+  .api-stats-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:13px;font-weight:700}
+  .api-stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:10px}
+  .api-stat{background:var(--bg);border-radius:8px;padding:8px;min-width:0}
+  .api-stat strong{display:block;font-size:18px}.api-stat span{font-size:10px;color:var(--muted)}
+  .api-stats-list{display:grid;gap:6px}.api-stat-row{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted)}
+  .api-stats-reset{border:1px solid var(--border);background:transparent;color:var(--text);border-radius:7px;padding:5px 8px;font-size:11px;cursor:pointer}
+
+  /* ===== API settings: providers + stats (redesign) ===== */
+  .api-settings-modal{--ok:#3E8A5B;--ok-bg:rgba(62,138,91,.12);--bad:var(--danger);--bad-bg:rgba(162,59,44,.10);--warn:#C98A2B;--warn-bg:rgba(201,138,43,.14)}
+  body.dark-mode .api-settings-modal{--ok:#5DBB82;--ok-bg:rgba(93,187,130,.14);--bad-bg:rgba(229,83,71,.14);--warn:#E0A94F;--warn-bg:rgba(224,169,79,.16)}
+  .api-section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 0 8px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .api-provider-list{border:1px solid var(--border);border-radius:14px;background:var(--bg);overflow:hidden;margin-bottom:10px}
+  .api-provider-row{display:flex;align-items:center;gap:12px;padding:11px 14px;transition:background .15s}
+  .api-provider-row+.api-provider-row{border-top:1px solid var(--border)}
+  .api-provider-row:hover{background:var(--bg-soft)}
+  .api-provider-dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--muted);opacity:.45;box-shadow:0 0 0 4px transparent;transition:all .2s}
+  .api-provider-row.is-connected .api-provider-dot{background:var(--warn);opacity:1;box-shadow:0 0 0 4px var(--warn-bg)}
+  .api-provider-row.is-ok .api-provider-dot{background:var(--ok);opacity:1;box-shadow:0 0 0 4px var(--ok-bg)}
+  .api-provider-row.is-bad .api-provider-dot{background:var(--bad);opacity:1;box-shadow:0 0 0 4px var(--bad-bg)}
+  .api-provider-row.is-checking .api-provider-dot{background:var(--accent);opacity:1;animation:apiPulse 1s ease-in-out infinite}
+  @keyframes apiPulse{0%,100%{box-shadow:0 0 0 2px var(--accent-soft)}50%{box-shadow:0 0 0 6px var(--accent-soft)}}
+  .api-provider-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .api-provider-name{font-size:14px;font-weight:600;color:var(--text);line-height:1.25}
+  .api-provider-sub{font-size:11px;color:var(--muted);line-height:1.3}
+  .api-provider-state{flex:none;font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--bg-soft);color:var(--muted);white-space:nowrap;border:1px solid transparent}
+  .api-provider-state.ok{background:var(--ok-bg);color:var(--ok)}
+  .api-provider-state.bad{background:var(--bad-bg);color:var(--bad)}
+  .api-provider-state.checking{background:var(--accent-soft);color:var(--accent)}
+  .api-check-actions{margin:0 0 6px}
+  .api-check-actions button{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border:1px solid var(--accent);border-radius:10px;background:transparent;color:var(--accent);font:600 13px Inter,sans-serif;cursor:pointer;transition:background .15s,color .15s,opacity .15s}
+  .api-check-actions button:hover:not(:disabled){background:var(--accent);color:#fff}
+  .api-check-actions button:disabled{opacity:.6;cursor:progress}
+  .api-settings-modal select.modal-input{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23857F73' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-color:var(--bg)}
+  .api-settings-modal .settings-note{padding:10px 12px;border-radius:10px;background:var(--bg-soft);border:1px solid var(--border);margin:4px 0 4px}
+  .api-stats{border:1px solid var(--border);border-radius:14px;padding:14px;margin:16px 0 14px;background:var(--white)}
+  .api-stats-head{margin-bottom:12px;font-size:14px;font-weight:700}
+  .api-stats-reset{border:1px solid var(--border);background:var(--bg);color:var(--muted);border-radius:8px;padding:5px 11px;font:600 11px Inter,sans-serif;cursor:pointer;transition:all .15s}
+  .api-stats-reset:hover{color:var(--danger);border-color:var(--danger)}
+  .api-stats-grid{gap:8px;margin-bottom:12px}
+  .api-stat{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+  .api-stat strong{font-size:22px;line-height:1.1;font-weight:700;color:var(--text)}
+  .api-stat:nth-child(2) strong.has-errors{color:var(--bad)}
+  .api-stat span{font-size:11px;color:var(--muted)}
+  .api-stats-list{gap:0}
+  .api-stat-row{align-items:center;padding:8px 2px;font-size:12px}
+  .api-stat-row+.api-stat-row{border-top:1px dashed var(--border)}
+  .api-stat-row .api-stat-name{font-weight:600;color:var(--text)}
+  .api-stat-row .api-stat-meta{color:var(--muted);font-size:11px;text-align:right}
+  .api-stat-row.empty{justify-content:center;padding:6px 0 0;color:var(--muted);font-size:12px}
+
+  /* ===== Сайдбар: фильтры и папки (редизайн) ===== */
+  .sidebar-search{padding:10px 12px;border-radius:10px;font-size:13px;transition:border-color .15s,box-shadow .15s}
+  .sidebar-search:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .library-filters{gap:4px;margin:2px 0 14px;padding:4px;border-radius:12px}
+  .library-filter{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 6px;font-size:12px;border-radius:9px}
+  .library-filter svg{flex:none;opacity:.8}
+  .library-filter.active svg{color:var(--accent);opacity:1}
+  .library-filter span{overflow:hidden;text-overflow:ellipsis}
+  .folders-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;padding:0 2px}
+  .folders-title{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .tiny-add{float:none;display:flex;align-items:center;justify-content:center;width:26px;height:26px;border:1px solid var(--border);background:var(--white);color:var(--muted);border-radius:8px;cursor:pointer;transition:all .15s}
+  .tiny-add:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+  .folder-list{padding:0;margin:0 0 6px;gap:6px}
+  .folder-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:6px 11px;border:1px solid var(--border);border-radius:999px;background:var(--white);color:var(--text);font-size:12px;font-weight:500;transition:all .15s}
+  .folder-chip svg{flex:none;color:var(--muted)}
+  .folder-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .folder-chip:hover{border-color:var(--accent);background:var(--accent-soft)}
+  .folder-chip.active{border-color:var(--accent);background:var(--accent-soft);color:var(--text);font-weight:600}
+  .folder-chip.active svg{color:var(--accent)}
+  .folder-empty{font-size:12px;color:var(--muted);padding:2px 2px 4px}
+  /* отступ после папок и выравнивание «История чатов» по левому краю */
+  .folder-list{margin-bottom:45px}
+  .sidebar .chat-list-title{padding:0 2px;margin:0 0 8px;font-weight:700;letter-spacing:.06em}
+  .api-provider-state.warn{background:var(--warn-bg);color:var(--warn)}
+  .api-provider-row.is-warn .api-provider-dot{background:var(--warn);opacity:1;box-shadow:0 0 0 4px var(--warn-bg)}
+  .api-provider-list{margin-bottom:0;border-radius:14px 14px 0 0}
+  .api-check-footer{display:flex;align-items:center;gap:7px;padding:9px 14px;margin-bottom:12px;border:1px solid var(--border);border-top:0;border-radius:0 0 14px 14px;background:var(--bg-soft);font-size:12px;color:var(--muted)}
+  .api-check-footer svg{flex:none;color:var(--accent)}
+  .api-check-label{white-space:nowrap}
+  .api-check-time{font-weight:600;color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .continue-answer-btn{margin-top:10px;border:1px solid var(--border);border-radius:8px;padding:7px 11px;background:var(--surface);color:var(--text);font-size:12px;cursor:pointer}
+  .incomplete-note{font-size:11px;color:var(--muted);margin-top:7px}
+</style>
+</head>
+<body>
+
+  <!-- Sidebar Overlay -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <button class="btn-new-chat" id="newChatBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        <span data-i18n="newChat">Новый чат</span>
+      </button>
+    </div>
+    <input type="text" id="chatSearchInput" class="sidebar-search" data-i18n-placeholder="searchChats" placeholder="Поиск чатов...">
+    <div class="library-filters" role="group" aria-label="Фильтр чатов"><button type="button" class="library-filter active" data-filter="all" aria-pressed="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Все</span></button><button type="button" class="library-filter" data-filter="favorites" aria-pressed="false"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.1 8.6 22 9.3 16.8 14 18.2 21 12 17.5 5.8 21 7.2 14 2 9.3 8.9 8.6 12 2"/></svg><span>Избранное</span></button><button type="button" class="library-filter" data-filter="archive" aria-pressed="false"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg><span>Архив</span></button></div>
+    <div class="folders-head"><span class="folders-title"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Папки</span><button id="addFolderBtn" class="tiny-add" title="Создать папку" aria-label="Создать папку"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div id="folderList" class="folder-list"></div>
+    <div class="chat-list-title" data-i18n="chatHistory">История чатов</div>
+    <div class="chat-list" id="chatList"></div>
+    <hr class="sidebar-divider">
+    <div class="profile-card" id="profileCard"></div>
+  </aside>
+
+  <!-- Delete Modal -->
+  <div class="modal-backdrop" id="deleteModal">
+    <div class="modal">
+      <h3 data-i18n="deleteChatTitle">Удалить чат?</h3>
+      <p data-i18n="deleteChatText">Вы уверены, что хотите удалить этот диалог? Восстановить его будет невозможно.</p>
+      <div class="modal-actions">
+        <button class="btn-modal secondary" id="cancelDeleteBtn" data-i18n="cancel">Отмена</button>
+        <button class="btn-modal danger" id="confirmDeleteBtn" data-i18n="delete">Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <h3 data-i18n="authTitle">Вход в систему</h3>
+      <p data-i18n="authText">Введите ваш уникальный код доступа для настройки профиля.</p>
+      <input type="text" id="authCodeInput" class="modal-input" data-i18n-placeholder="authPlaceholder" placeholder="Код доступа">
+      <div class="error-text" id="authError" data-i18n="authError">Неверный код доступа!</div>
+      <div class="modal-actions">
+        <button class="btn-modal primary" id="authSubmitBtn" data-i18n="authSubmit" style="width: 100%;">Войти</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Settings Modal -->
+  <div class="modal-backdrop" id="apiSettingsModal">
+    <div class="modal api-settings-modal">
+      <h3>Настройки ИИ и API</h3>
+      <p>Введи свои API-ключи. Они сохраняются только в этом браузере.</p>
+      <div class="api-modal-body">
+        <div class="api-col">
+          <div class="api-section-title"><span>API-ключи</span></div>
+      <label class="settings-label" for="groqKeyInput">Ключ Groq API</label>
+      <input type="password" id="groqKeyInput" class="modal-input" placeholder="gsk-…" autocomplete="off">
+      <label class="settings-label" for="openrouterKeyInput">Ключ OpenRouter API</label>
+      <input type="password" id="openrouterKeyInput" class="modal-input" placeholder="sk-or-v1-…" autocomplete="off">
+      <label class="settings-label" for="feloKeyInput">Ключ Felo.ai API</label>
+      <input type="password" id="feloKeyInput" class="modal-input" placeholder="Felo API key" autocomplete="off">
+      <label class="settings-label" for="tavilyKeyInput">Ключ Tavily (необязательно, поиск)</label>
+      <input type="password" id="tavilyKeyInput" class="modal-input" placeholder="tvly-…" autocomplete="off">
+      <label class="settings-label" for="gnewsKeyInput">Ключ GNews (необязательно)</label>
+      <input type="password" id="gnewsKeyInput" class="modal-input" placeholder="GNews key" autocomplete="off">
+      <label class="settings-label" for="responseLanguageSelect">Язык ответов</label>
+      <select id="responseLanguageSelect" class="modal-input">
+        <option value="auto">Автоматически (по сообщению)</option>
+        <option value="ui">Язык интерфейса</option>
+        <option value="English">English</option><option value="Russian">Русский</option><option value="Ukrainian">Українська</option>
+        <option value="German">Deutsch</option><option value="Spanish">Español</option><option value="French">Français</option>
+      </select>
+      <label class="settings-label" for="modelModeSelect">Выбор модели</label>
+      <select id="modelModeSelect" class="modal-input">
+        <option value="auto">Автоматически (рекомендуется)</option>
+        <option value="gpt20">GPT-OSS 20B · быстрый</option>
+        <option value="gpt120">GPT-OSS 120B · продвинутый</option>
+        <option value="nemotron">Nemotron 3 Ultra · OpenRouter</option>
+      </select>
+      <div class="settings-note">У бесплатных API есть лимиты. Ключи хранятся в этом браузере. Tavily включает поиск, GNews дополняет поиск новостей.</div>
+        </div>
+        <div class="api-col">
+      <div class="api-section-title"><span>Подключённые API и доступность</span></div>
+      <div class="api-provider-list" id="apiProviderList">
+        <div class="api-provider-row"><span class="api-provider-dot"></span><div class="api-provider-info"><span class="api-provider-name">Groq</span><span class="api-provider-sub">Ключ не указан</span></div><span class="api-provider-state">Нет ключа</span></div>
+        <div class="api-provider-row"><span class="api-provider-dot"></span><div class="api-provider-info"><span class="api-provider-name">OpenRouter</span><span class="api-provider-sub">Ключ не указан</span></div><span class="api-provider-state">Нет ключа</span></div>
+        <div class="api-provider-row"><span class="api-provider-dot"></span><div class="api-provider-info"><span class="api-provider-name">Felo.ai</span><span class="api-provider-sub">Ключ не указан</span></div><span class="api-provider-state">Нет ключа</span></div>
+        <div class="api-provider-row"><span class="api-provider-dot"></span><div class="api-provider-info"><span class="api-provider-name">Tavily</span><span class="api-provider-sub">Ключ не указан</span></div><span class="api-provider-state">Нет ключа</span></div>
+        <div class="api-provider-row"><span class="api-provider-dot"></span><div class="api-provider-info"><span class="api-provider-name">GNews</span><span class="api-provider-sub">Ключ не указан</span></div><span class="api-provider-state">Нет ключа</span></div>
+      </div>
+      <div class="api-check-footer"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="api-check-label">Последняя проверка:</span><strong class="api-check-time" id="apiCheckTime">ещё не проводилась</strong></div>
+      <div class="api-check-actions"><button type="button" id="checkApiKeysBtn">Проверить</button></div>
+      <div class="api-stats" id="apiStatsPanel">
+        <div class="api-stats-head"><span>Статистика API</span><button type="button" class="api-stats-reset" id="resetApiStatsBtn">Сбросить</button></div>
+        <div class="api-stats-grid"><div class="api-stat"><strong id="apiStatRequests">0</strong><span>Запросов</span></div><div class="api-stat"><strong id="apiStatErrors">0</strong><span>Ошибок</span></div><div class="api-stat"><strong id="apiStatAvg">—</strong><span>Среднее время</span></div></div>
+        <div class="api-stats-list" id="apiStatsList"></div>
+      </div>
+        </div>
+      </div>
+      <div class="error-text" id="apiSettingsError"></div>
+      <div class="modal-actions">
+        <button class="btn-modal secondary" id="cancelApiSettingsBtn">Отмена</button>
+        <button class="btn-modal primary" id="saveApiSettingsBtn">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Language Modal -->
+  <div class="modal-backdrop" id="langModal">
+    <div class="modal">
+      <h3 data-i18n="languageModalTitle">Выберите язык</h3>
+      <div class="lang-list" id="langList"></div>
+      <div class="modal-actions">
+        <button class="btn-modal secondary" id="closeLangBtn" data-i18n="cancel">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <div class="head">
+    <button class="menu-toggle-btn" id="menuToggleBtn" data-i18n-aria="menuAria" aria-label="Открыть меню">
+      <span></span>
+      <span></span>
+    </button>
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 3L14 9L20 11L14 13L12 19L10 13L4 11L10 9L12 3Z" fill="white"/></svg>
+    </div>
+    <div>
+      <div class="head-title">Zenith AI</div>
+      <div class="head-sub"><span data-i18n="creatorLabel">Создатель</span> @artaki9</div>
+    </div>
+    <div class="head-right">
+      <button class="icon-btn" id="apiSettingsBtn" title="Настройки ИИ" aria-label="Настройки ИИ">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.77 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.77a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.23 9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+      </button>
+      <button class="icon-btn" id="langBtn" data-i18n-title="languageBtnTitle" data-i18n-aria="languageBtnTitle" title="Сменить язык">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      </button>
+      <button class="icon-btn" id="exportChatBtn" data-i18n-title="exportTitle" title="Скачать диалог (.txt)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Chat Content -->
+  <div class="chat-wrap" id="chatWrap">
+    <div class="chat-col" id="chatCol"></div>
+  </div>
+
+  <!-- Input Dock -->
+  <div class="dock">
+    <div class="dock-inner">
+      
+      <!-- Единая панель: веб-поиск и режим ответа — независимые настройки -->
+      <div class="dock-control-bar" id="webSearchBar" data-i18n-title="webSearchBarTitle" title="Нажмите слева, чтобы включить/выключить поиск в сети">
+        <span class="web-search-trigger"><strong>/</strong><span data-i18n="webSearchLabel">Включить поиск в Web</span></span>
+        <span class="dock-tools">
+          <span class="tag">Tavily</span>
+          <span class="tag" id="gnewsTag" style="display:none;">GNews</span>
+          <span class="mode-divider" aria-hidden="true"></span>
+          <label class="mode-inline-label" for="modeSelect">Режим</label>
+          <select id="modeSelect" class="mode-inline-select" aria-label="Режим ИИ">
+            <option value="quick">Быстрый</option><option value="smart" selected>Умный</option><option value="deep">Глубокий</option><option value="code">Код</option>
+          </select>
+        </span>
+      </div>
+
+      <!-- Превью прикреплённого файла -->
+      <div class="file-preview" id="filePreview">
+        <span class="file-preview-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M13 2v7h7"/></svg>
+        </span>
+        <span class="file-preview-name" id="filePreviewName"></span>
+        <button class="file-preview-remove" id="filePreviewRemove" data-i18n-aria="removeFileAria" data-i18n-title="removeFileAria" aria-label="Удалить файл" title="Удалить файл">✕</button>
+      </div>
+
+      <!-- Поле ввода -->
+      <div class="input-shell">
+        <button class="attach-btn" id="attachBtn" type="button" data-i18n-aria="attachAria" data-i18n-title="attachAria" aria-label="Прикрепить файл" title="Прикрепить PDF, DOCX, изображение или текстовый файл">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+          </svg>
+        </button>
+        <input type="file" id="fileInput" accept=".txt,.js,.py,.html,.pdf,.docx,.png,.jpg,.jpeg,.webp" style="display:none;">
+        <textarea id="input" data-i18n-placeholder="inputPlaceholder" placeholder="Спросите что-нибудь…" rows="1"></textarea>
+        <button class="send stop-generation" id="stopBtn" type="button" title="Stop generation" aria-label="Stop generation" style="display:none;">
+          <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+        </button>
+        <button class="send" id="sendBtn" data-i18n-aria="sendAria" aria-label="Отправить">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 19V5M5 12l7-7 7 7"/>
+          </svg>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+  // API credentials are entered in Settings and stored in this browser only.
+  const API_CONFIG_STORAGE_KEY = 'zenith_api_config_v1';
+  const MODEL_IDS = {
+    groqFast: 'openai/gpt-oss-20b',
+    groqSmart: 'openai/gpt-oss-120b',
+    openrouter: 'nvidia/nemotron-3-ultra-550b-a55b:free',
+    feloDefault: 'claude-haiku-5-5'
+  };
+
+  function getApiConfig() {
+    try { return JSON.parse(localStorage.getItem(API_CONFIG_STORAGE_KEY) || '{}'); }
+    catch (_) { return {}; }
+  }
+
+  const ALLOWED_PROFILES = [
+    { code: "Dev", name: "Dev" },
+    { code: "Set", name: "Set" },
+    { code: "Cacha", name: "Cacha" },
+    { code: "Guest", name: "Guest" },
+    { code: "Life", name: "Life" },
+    { code: "Master", name: "Master" },
+    { code: "New", name: "New" },
+    { code: "KAPPA", name: "KAPPA" },
+    { code: "Chacha", name: "Chacha" }
+  ];
+
+  /* ---- ЯЗЫКИ / ЛОКАЛИЗАЦИЯ ---- */
+  const LANGUAGES = [
+    { code: 'en', native: 'English',    englishName: 'English'    },
+    { code: 'de', native: 'Deutsch',    englishName: 'German'     },
+    { code: 'es', native: 'Español',    englishName: 'Spanish'    },
+    { code: 'fr', native: 'Français',   englishName: 'French'     },
+    { code: 'it', native: 'Italiano',   englishName: 'Italian'    },
+    { code: 'nl', native: 'Nederlands', englishName: 'Dutch'      },
+    { code: 'pl', native: 'Polski',     englishName: 'Polish'     },
+    { code: 'pt', native: 'Português',  englishName: 'Portuguese' },
+    { code: 'tr', native: 'Türkçe',     englishName: 'Turkish'    },
+    { code: 'ru', native: 'Русский',    englishName: 'Russian'    },
+    { code: 'uk', native: 'Українська', englishName: 'Ukrainian'  }
+  ];
+
+  const TRANSLATIONS = {
+    en: {
+      newChat:"New chat", searchChats:"Search chats...", chatHistory:"Chat history",
+      deleteChatTitle:"Delete chat?", deleteChatText:"Are you sure you want to delete this conversation? This cannot be undone.",
+      cancel:"Cancel", delete:"Delete",
+      authTitle:"Sign in", authText:"Enter your unique access code to set up your profile.",
+      authPlaceholder:"Access code", authError:"Invalid access code!", authSubmit:"Sign in",
+      creatorLabel:"Creator", exportTitle:"Download conversation (.txt)", menuAria:"Open menu",
+      webSearchLabel:"Enable Web search", webSearchBarTitle:"Click to enable/disable web search", removeFileAria:"Remove file",
+      attachAria:"Attach file (.txt, .js, .py, .html)", inputPlaceholder:"Ask something…",
+      inputPlaceholderAuth:"Enter access code to use the AI", sendAria:"Send",
+      emptyTitle:"How can I help you today?",
+      emptyText:"Ready to help with development, writing, data analysis and everyday tasks. Type your request below.",
+      youLabel:"You", aiLabel:"AI", copy:"Copy", copied:"Copied", edit:"Edit", regenerate:"Regenerate",
+      aiThinking:"AI is thinking...", searchingWeb:"Searching the web...", formingAnswer:"Composing answer...", combiningAnswers:"Combining the best answer...",
+      errorReply:"Failed to get a response.", emptyChatAlert:"The chat is empty!", exportSenderUser:"You",
+      fileTypeError:"Only these file types are supported: .txt, .js, .py, .html",
+      fileSizeError:"File is too large (300 KB max).", fileReadError:"Could not read the file contents.",
+      guestName:"Guest", guestStatus:"Sign-in required", profileActiveStatus:"Profile active",
+      toggleThemeTitle:"Toggle theme", logoutTitle:"Log out", unpin:"Unpin", pin:"Pin",
+      rename:"Rename", renamePrompt:"New chat name:", languageBtnTitle:"Change language",
+      languageModalTitle:"Select language", sourceLabel:"Source"
+    },
+    de: {
+      newChat:"Neuer Chat", searchChats:"Chats durchsuchen...", chatHistory:"Chatverlauf",
+      deleteChatTitle:"Chat löschen?", deleteChatText:"Möchten Sie diese Unterhaltung wirklich löschen? Dies kann nicht rückgängig gemacht werden.",
+      cancel:"Abbrechen", delete:"Löschen",
+      authTitle:"Anmelden", authText:"Geben Sie Ihren persönlichen Zugangscode ein, um Ihr Profil einzurichten.",
+      authPlaceholder:"Zugangscode", authError:"Ungültiger Zugangscode!", authSubmit:"Anmelden",
+      creatorLabel:"Erstellt von", exportTitle:"Unterhaltung herunterladen (.txt)", menuAria:"Menü öffnen",
+      webSearchLabel:"Websuche aktivieren", webSearchBarTitle:"Klicken, um die Websuche ein-/auszuschalten", removeFileAria:"Datei entfernen",
+      attachAria:"Datei anhängen (.txt, .js, .py, .html)", inputPlaceholder:"Frag mich etwas…",
+      inputPlaceholderAuth:"Zugangscode eingeben, um die KI zu nutzen", sendAria:"Senden",
+      emptyTitle:"Wie kann ich Ihnen heute helfen?",
+      emptyText:"Bereit zu helfen bei Entwicklung, Texten, Datenanalyse und alltäglichen Aufgaben. Geben Sie unten Ihre Anfrage ein.",
+      youLabel:"Du", aiLabel:"KI", copy:"Kopieren", copied:"Kopiert", edit:"Bearbeiten", regenerate:"Neu generieren",
+      aiThinking:"Die KI denkt nach...", searchingWeb:"Suche im Web...", formingAnswer:"Antwort wird erstellt...", combiningAnswers:"Beste Antwort wird zusammengestellt...",
+      errorReply:"Antwort konnte nicht abgerufen werden.", emptyChatAlert:"Der Chat ist leer!", exportSenderUser:"Du",
+      fileTypeError:"Es werden nur folgende Dateitypen unterstützt: .txt, .js, .py, .html",
+      fileSizeError:"Datei ist zu groß (max. 300 KB).", fileReadError:"Der Dateiinhalt konnte nicht gelesen werden.",
+      guestName:"Gast", guestStatus:"Anmeldung erforderlich", profileActiveStatus:"Profil aktiv",
+      toggleThemeTitle:"Design wechseln", logoutTitle:"Abmelden", unpin:"Lösen", pin:"Anheften",
+      rename:"Umbenennen", renamePrompt:"Neuer Chatname:", languageBtnTitle:"Sprache ändern",
+      languageModalTitle:"Sprache auswählen", sourceLabel:"Quelle"
+    },
+    es: {
+      newChat:"Nuevo chat", searchChats:"Buscar chats...", chatHistory:"Historial de chats",
+      deleteChatTitle:"¿Eliminar chat?", deleteChatText:"¿Seguro que deseas eliminar esta conversación? No se podrá deshacer.",
+      cancel:"Cancelar", delete:"Eliminar",
+      authTitle:"Iniciar sesión", authText:"Introduce tu código de acceso único para configurar tu perfil.",
+      authPlaceholder:"Código de acceso", authError:"¡Código de acceso incorrecto!", authSubmit:"Entrar",
+      creatorLabel:"Creador", exportTitle:"Descargar conversación (.txt)", menuAria:"Abrir menú",
+      webSearchLabel:"Activar búsqueda web", webSearchBarTitle:"Haz clic para activar/desactivar la búsqueda web", removeFileAria:"Quitar archivo",
+      attachAria:"Adjuntar archivo (.txt, .js, .py, .html)", inputPlaceholder:"Pregunta algo…",
+      inputPlaceholderAuth:"Introduce el código de acceso para usar la IA", sendAria:"Enviar",
+      emptyTitle:"¿En qué puedo ayudarte hoy?",
+      emptyText:"Listo para ayudarte con desarrollo, textos, análisis de datos y tareas cotidianas. Escribe tu solicitud abajo.",
+      youLabel:"Tú", aiLabel:"IA", copy:"Copiar", copied:"Copiado", edit:"Editar", regenerate:"Regenerar",
+      aiThinking:"La IA está pensando...", searchingWeb:"Buscando en la web...", formingAnswer:"Redactando respuesta...", combiningAnswers:"Combinando la mejor respuesta...",
+      errorReply:"No se pudo obtener una respuesta.", emptyChatAlert:"¡El chat está vacío!", exportSenderUser:"Tú",
+      fileTypeError:"Solo se admiten estos tipos de archivo: .txt, .js, .py, .html",
+      fileSizeError:"El archivo es demasiado grande (máx. 300 KB).", fileReadError:"No se pudo leer el contenido del archivo.",
+      guestName:"Invitado", guestStatus:"Se requiere inicio de sesión", profileActiveStatus:"Perfil activo",
+      toggleThemeTitle:"Cambiar tema", logoutTitle:"Cerrar sesión", unpin:"Desanclar", pin:"Anclar",
+      rename:"Renombrar", renamePrompt:"Nuevo nombre del chat:", languageBtnTitle:"Cambiar idioma",
+      languageModalTitle:"Seleccionar idioma", sourceLabel:"Fuente"
+    },
+    fr: {
+      newChat:"Nouvelle discussion", searchChats:"Rechercher des discussions...", chatHistory:"Historique des discussions",
+      deleteChatTitle:"Supprimer la discussion ?", deleteChatText:"Voulez-vous vraiment supprimer cette conversation ? Cette action est irréversible.",
+      cancel:"Annuler", delete:"Supprimer",
+      authTitle:"Connexion", authText:"Entrez votre code d'accès unique pour configurer votre profil.",
+      authPlaceholder:"Code d'accès", authError:"Code d'accès invalide !", authSubmit:"Se connecter",
+      creatorLabel:"Créateur", exportTitle:"Télécharger la conversation (.txt)", menuAria:"Ouvrir le menu",
+      webSearchLabel:"Activer la recherche Web", webSearchBarTitle:"Cliquez pour activer/désactiver la recherche Web", removeFileAria:"Supprimer le fichier",
+      attachAria:"Joindre un fichier (.txt, .js, .py, .html)", inputPlaceholder:"Posez une question…",
+      inputPlaceholderAuth:"Entrez le code d'accès pour utiliser l'IA", sendAria:"Envoyer",
+      emptyTitle:"Comment puis-je vous aider aujourd'hui ?",
+      emptyText:"Prêt à vous aider pour le développement, la rédaction, l'analyse de données et les tâches courantes. Saisissez votre demande ci-dessous.",
+      youLabel:"Vous", aiLabel:"IA", copy:"Copier", copied:"Copié", edit:"Modifier", regenerate:"Régénérer",
+      aiThinking:"L'IA réfléchit...", searchingWeb:"Recherche sur le web...", formingAnswer:"Rédaction de la réponse...", combiningAnswers:"Combinaison de la meilleure réponse...",
+      errorReply:"Échec de la récupération de la réponse.", emptyChatAlert:"La discussion est vide !", exportSenderUser:"Vous",
+      fileTypeError:"Seuls ces types de fichiers sont pris en charge : .txt, .js, .py, .html",
+      fileSizeError:"Le fichier est trop volumineux (300 Ko max).", fileReadError:"Impossible de lire le contenu du fichier.",
+      guestName:"Invité", guestStatus:"Connexion requise", profileActiveStatus:"Profil actif",
+      toggleThemeTitle:"Changer de thème", logoutTitle:"Se déconnecter", unpin:"Détacher", pin:"Épingler",
+      rename:"Renommer", renamePrompt:"Nouveau nom de la discussion :", languageBtnTitle:"Changer de langue",
+      languageModalTitle:"Choisir la langue", sourceLabel:"Source"
+    },
+    it: {
+      newChat:"Nuova chat", searchChats:"Cerca chat...", chatHistory:"Cronologia chat",
+      deleteChatTitle:"Eliminare la chat?", deleteChatText:"Sei sicuro di voler eliminare questa conversazione? Non sarà possibile ripristinarla.",
+      cancel:"Annulla", delete:"Elimina",
+      authTitle:"Accedi", authText:"Inserisci il tuo codice di accesso univoco per configurare il profilo.",
+      authPlaceholder:"Codice di accesso", authError:"Codice di accesso non valido!", authSubmit:"Accedi",
+      creatorLabel:"Creatore", exportTitle:"Scarica conversazione (.txt)", menuAria:"Apri menu",
+      webSearchLabel:"Attiva ricerca Web", webSearchBarTitle:"Fai clic per attivare/disattivare la ricerca Web", removeFileAria:"Rimuovi file",
+      attachAria:"Allega file (.txt, .js, .py, .html)", inputPlaceholder:"Chiedi qualcosa…",
+      inputPlaceholderAuth:"Inserisci il codice di accesso per usare l'IA", sendAria:"Invia",
+      emptyTitle:"Come posso aiutarti oggi?",
+      emptyText:"Pronto ad aiutarti con sviluppo, testi, analisi dei dati e attività quotidiane. Scrivi la tua richiesta qui sotto.",
+      youLabel:"Tu", aiLabel:"IA", copy:"Copia", copied:"Copiato", edit:"Modifica", regenerate:"Rigenera",
+      aiThinking:"L'IA sta pensando...", searchingWeb:"Ricerca sul web...", formingAnswer:"Sto formulando la risposta...", combiningAnswers:"Sto combinando la risposta migliore...",
+      errorReply:"Impossibile ottenere una risposta.", emptyChatAlert:"La chat è vuota!", exportSenderUser:"Tu",
+      fileTypeError:"Sono supportati solo questi tipi di file: .txt, .js, .py, .html",
+      fileSizeError:"Il file è troppo grande (max 300 KB).", fileReadError:"Impossibile leggere il contenuto del file.",
+      guestName:"Ospite", guestStatus:"Accesso richiesto", profileActiveStatus:"Profilo attivo",
+      toggleThemeTitle:"Cambia tema", logoutTitle:"Esci", unpin:"Rimuovi appunto", pin:"Appunta",
+      rename:"Rinomina", renamePrompt:"Nuovo nome della chat:", languageBtnTitle:"Cambia lingua",
+      languageModalTitle:"Seleziona lingua", sourceLabel:"Fonte"
+    },
+    nl: {
+      newChat:"Nieuwe chat", searchChats:"Chats zoeken...", chatHistory:"Chatgeschiedenis",
+      deleteChatTitle:"Chat verwijderen?", deleteChatText:"Weet je zeker dat je dit gesprek wilt verwijderen? Dit kan niet ongedaan worden gemaakt.",
+      cancel:"Annuleren", delete:"Verwijderen",
+      authTitle:"Inloggen", authText:"Voer je unieke toegangscode in om je profiel in te stellen.",
+      authPlaceholder:"Toegangscode", authError:"Ongeldige toegangscode!", authSubmit:"Inloggen",
+      creatorLabel:"Maker", exportTitle:"Gesprek downloaden (.txt)", menuAria:"Menu openen",
+      webSearchLabel:"Webzoeken inschakelen", webSearchBarTitle:"Klik om webzoeken in of uit te schakelen", removeFileAria:"Bestand verwijderen",
+      attachAria:"Bestand bijvoegen (.txt, .js, .py, .html)", inputPlaceholder:"Vraag iets…",
+      inputPlaceholderAuth:"Voer de toegangscode in om de AI te gebruiken", sendAria:"Verzenden",
+      emptyTitle:"Waarmee kan ik je vandaag helpen?",
+      emptyText:"Klaar om te helpen met ontwikkeling, teksten, data-analyse en dagelijkse taken. Typ hieronder je verzoek.",
+      youLabel:"Jij", aiLabel:"AI", copy:"Kopiëren", copied:"Gekopieerd", edit:"Bewerken", regenerate:"Opnieuw genereren",
+      aiThinking:"AI denkt na...", searchingWeb:"Zoeken op het web...", formingAnswer:"Antwoord wordt opgesteld...", combiningAnswers:"Beste antwoord wordt samengesteld...",
+      errorReply:"Kon geen antwoord ophalen.", emptyChatAlert:"De chat is leeg!", exportSenderUser:"Jij",
+      fileTypeError:"Alleen deze bestandstypen worden ondersteund: .txt, .js, .py, .html",
+      fileSizeError:"Bestand is te groot (max. 300 KB).", fileReadError:"Kon de bestandsinhoud niet lezen.",
+      guestName:"Gast", guestStatus:"Inloggen vereist", profileActiveStatus:"Profiel actief",
+      toggleThemeTitle:"Thema wisselen", logoutTitle:"Uitloggen", unpin:"Losmaken", pin:"Vastzetten",
+      rename:"Hernoemen", renamePrompt:"Nieuwe chatnaam:", languageBtnTitle:"Taal wijzigen",
+      languageModalTitle:"Taal selecteren", sourceLabel:"Bron"
+    },
+    pl: {
+      newChat:"Nowy czat", searchChats:"Szukaj czatów...", chatHistory:"Historia czatów",
+      deleteChatTitle:"Usunąć czat?", deleteChatText:"Czy na pewno chcesz usunąć tę rozmowę? Nie będzie można jej przywrócić.",
+      cancel:"Anuluj", delete:"Usuń",
+      authTitle:"Logowanie", authText:"Wprowadź swój unikalny kod dostępu, aby skonfigurować profil.",
+      authPlaceholder:"Kod dostępu", authError:"Nieprawidłowy kod dostępu!", authSubmit:"Zaloguj się",
+      creatorLabel:"Twórca", exportTitle:"Pobierz rozmowę (.txt)", menuAria:"Otwórz menu",
+      webSearchLabel:"Włącz wyszukiwanie w sieci", webSearchBarTitle:"Kliknij, aby włączyć/wyłączyć wyszukiwanie w sieci", removeFileAria:"Usuń plik",
+      attachAria:"Załącz plik (.txt, .js, .py, .html)", inputPlaceholder:"Zapytaj o coś…",
+      inputPlaceholderAuth:"Wprowadź kod dostępu, aby korzystać z AI", sendAria:"Wyślij",
+      emptyTitle:"W czym mogę Ci dziś pomóc?",
+      emptyText:"Gotowy do pomocy w programowaniu, pisaniu tekstów, analizie danych i codziennych zadaniach. Wpisz swoje zapytanie poniżej.",
+      youLabel:"Ty", aiLabel:"AI", copy:"Kopiuj", copied:"Skopiowano", edit:"Edytuj", regenerate:"Wygeneruj ponownie",
+      aiThinking:"AI myśli...", searchingWeb:"Szukam informacji w sieci...", formingAnswer:"Tworzę odpowiedź...", combiningAnswers:"Łączę najlepszą odpowiedź...",
+      errorReply:"Nie udało się uzyskać odpowiedzi.", emptyChatAlert:"Czat jest pusty!", exportSenderUser:"Ty",
+      fileTypeError:"Obsługiwane są tylko te typy plików: .txt, .js, .py, .html",
+      fileSizeError:"Plik jest zbyt duży (maks. 300 KB).", fileReadError:"Nie udało się odczytać zawartości pliku.",
+      guestName:"Gość", guestStatus:"Wymagane logowanie", profileActiveStatus:"Profil aktywny",
+      toggleThemeTitle:"Przełącz motyw", logoutTitle:"Wyloguj się", unpin:"Odepnij", pin:"Przypnij",
+      rename:"Zmień nazwę", renamePrompt:"Nowa nazwa czatu:", languageBtnTitle:"Zmień język",
+      languageModalTitle:"Wybierz język", sourceLabel:"Źródło"
+    },
+    pt: {
+      newChat:"Nova conversa", searchChats:"Pesquisar conversas...", chatHistory:"Histórico de conversas",
+      deleteChatTitle:"Excluir conversa?", deleteChatText:"Tem certeza de que deseja excluir esta conversa? Isso não pode ser desfeito.",
+      cancel:"Cancelar", delete:"Excluir",
+      authTitle:"Entrar", authText:"Digite seu código de acesso exclusivo para configurar seu perfil.",
+      authPlaceholder:"Código de acesso", authError:"Código de acesso inválido!", authSubmit:"Entrar",
+      creatorLabel:"Criador", exportTitle:"Baixar conversa (.txt)", menuAria:"Abrir menu",
+      webSearchLabel:"Ativar pesquisa na Web", webSearchBarTitle:"Clique para ativar/desativar a pesquisa na Web", removeFileAria:"Remover arquivo",
+      attachAria:"Anexar arquivo (.txt, .js, .py, .html)", inputPlaceholder:"Pergunte algo…",
+      inputPlaceholderAuth:"Digite o código de acesso para usar a IA", sendAria:"Enviar",
+      emptyTitle:"Como posso ajudar você hoje?",
+      emptyText:"Pronto para ajudar com desenvolvimento, textos, análise de dados e tarefas do dia a dia. Digite seu pedido abaixo.",
+      youLabel:"Você", aiLabel:"IA", copy:"Copiar", copied:"Copiado", edit:"Editar", regenerate:"Regenerar",
+      aiThinking:"A IA está pensando...", searchingWeb:"Pesquisando na web...", formingAnswer:"Elaborando resposta...", combiningAnswers:"Combinando a melhor resposta...",
+      errorReply:"Não foi possível obter uma resposta.", emptyChatAlert:"A conversa está vazia!", exportSenderUser:"Você",
+      fileTypeError:"Apenas estes tipos de arquivo são suportados: .txt, .js, .py, .html",
+      fileSizeError:"O arquivo é muito grande (máx. 300 KB).", fileReadError:"Não foi possível ler o conteúdo do arquivo.",
+      guestName:"Convidado", guestStatus:"Login necessário", profileActiveStatus:"Perfil ativo",
+      toggleThemeTitle:"Alternar tema", logoutTitle:"Sair", unpin:"Desafixar", pin:"Fixar",
+      rename:"Renomear", renamePrompt:"Novo nome da conversa:", languageBtnTitle:"Alterar idioma",
+      languageModalTitle:"Selecionar idioma", sourceLabel:"Fonte"
+    },
+    tr: {
+      newChat:"Yeni sohbet", searchChats:"Sohbetlerde ara...", chatHistory:"Sohbet geçmişi",
+      deleteChatTitle:"Sohbet silinsin mi?", deleteChatText:"Bu görüşmeyi silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
+      cancel:"İptal", delete:"Sil",
+      authTitle:"Giriş yap", authText:"Profilinizi ayarlamak için benzersiz erişim kodunuzu girin.",
+      authPlaceholder:"Erişim kodu", authError:"Geçersiz erişim kodu!", authSubmit:"Giriş yap",
+      creatorLabel:"Oluşturan", exportTitle:"Görüşmeyi indir (.txt)", menuAria:"Menüyü aç",
+      webSearchLabel:"Web aramasını etkinleştir", webSearchBarTitle:"Web aramasını açmak/kapatmak için tıklayın", removeFileAria:"Dosyayı kaldır",
+      attachAria:"Dosya ekle (.txt, .js, .py, .html)", inputPlaceholder:"Bir şey sorun…",
+      inputPlaceholderAuth:"Yapay zekayı kullanmak için erişim kodunu girin", sendAria:"Gönder",
+      emptyTitle:"Bugün size nasıl yardımcı olabilirim?",
+      emptyText:"Geliştirme, metin yazımı, veri analizi ve günlük görevlerde yardımcı olmaya hazırım. İsteğinizi aşağıya yazın.",
+      youLabel:"Sen", aiLabel:"AI", copy:"Kopyala", copied:"Kopyalandı", edit:"Düzenle", regenerate:"Yeniden oluştur",
+      aiThinking:"Yapay zeka düşünüyor...", searchingWeb:"Web'de aranıyor...", formingAnswer:"Yanıt hazırlanıyor...", combiningAnswers:"En iyi yanıt birleştiriliyor...",
+      errorReply:"Yanıt alınamadı.", emptyChatAlert:"Sohbet boş!", exportSenderUser:"Sen",
+      fileTypeError:"Yalnızca şu dosya türleri desteklenir: .txt, .js, .py, .html",
+      fileSizeError:"Dosya çok büyük (maks. 300 KB).", fileReadError:"Dosya içeriği okunamadı.",
+      guestName:"Misafir", guestStatus:"Giriş gerekli", profileActiveStatus:"Profil aktif",
+      toggleThemeTitle:"Temayı değiştir", logoutTitle:"Çıkış yap", unpin:"Sabitlemeyi kaldır", pin:"Sabitle",
+      rename:"Yeniden adlandır", renamePrompt:"Yeni sohbet adı:", languageBtnTitle:"Dili değiştir",
+      languageModalTitle:"Dil seçin", sourceLabel:"Kaynak"
+    },
+    ru: {
+      newChat:"Новый чат", searchChats:"Поиск чатов...", chatHistory:"История чатов",
+      deleteChatTitle:"Удалить чат?", deleteChatText:"Вы уверены, что хотите удалить этот диалог? Восстановить его будет невозможно.",
+      cancel:"Отмена", delete:"Удалить",
+      authTitle:"Вход в систему", authText:"Введите ваш уникальный код доступа для настройки профиля.",
+      authPlaceholder:"Код доступа", authError:"Неверный код доступа!", authSubmit:"Войти",
+      creatorLabel:"Создатель", exportTitle:"Скачать диалог (.txt)", menuAria:"Открыть меню",
+      webSearchLabel:"Включить поиск в Web", webSearchBarTitle:"Нажмите, чтобы включить/выключить поиск в сети", removeFileAria:"Удалить файл",
+      attachAria:"Прикрепить файл (.txt, .js, .py, .html)", inputPlaceholder:"Спросите что-нибудь…",
+      inputPlaceholderAuth:"Введите код доступа для использования ИИ", sendAria:"Отправить",
+      emptyTitle:"Чем могу помочь вам сегодня?",
+      emptyText:"Готов помочь с разработкой, текстами, анализом данных и рутинными задачами. Сформулируйте ваш запрос ниже.",
+      youLabel:"Я", aiLabel:"ИИ", copy:"Копировать", copied:"Скопировано", edit:"Изменить", regenerate:"Перегенерировать",
+      aiThinking:"ИИ думает...", searchingWeb:"Ищу информацию в сети...", formingAnswer:"Формирую ответ...", combiningAnswers:"Объединяю лучший ответ...",
+      errorReply:"Ошибка получения ответа.", emptyChatAlert:"Чат пуст!", exportSenderUser:"Вы",
+      fileTypeError:"Поддерживаются только файлы: .txt, .js, .py, .html",
+      fileSizeError:"Файл слишком большой (максимум 300 КБ).", fileReadError:"Не удалось прочитать содержимое файла.",
+      guestName:"Гость", guestStatus:"Требуется вход", profileActiveStatus:"Профиль активен",
+      toggleThemeTitle:"Переключить тему", logoutTitle:"Выйти", unpin:"Открепить", pin:"Закрепить",
+      rename:"Переименовать", renamePrompt:"Новое название чата:", languageBtnTitle:"Сменить язык",
+      languageModalTitle:"Выберите язык", sourceLabel:"Источник"
+    },
+    uk: {
+      newChat:"Новий чат", searchChats:"Пошук чатів...", chatHistory:"Історія чатів",
+      deleteChatTitle:"Видалити чат?", deleteChatText:"Ви впевнені, що хочете видалити цей діалог? Відновити його буде неможливо.",
+      cancel:"Скасувати", delete:"Видалити",
+      authTitle:"Вхід у систему", authText:"Введіть ваш унікальний код доступу для налаштування профілю.",
+      authPlaceholder:"Код доступу", authError:"Невірний код доступу!", authSubmit:"Увійти",
+      creatorLabel:"Автор", exportTitle:"Завантажити діалог (.txt)", menuAria:"Відкрити меню",
+      webSearchLabel:"Увімкнути пошук у Web", webSearchBarTitle:"Натисніть, щоб увімкнути/вимкнути пошук у мережі", removeFileAria:"Видалити файл",
+      attachAria:"Прикріпити файл (.txt, .js, .py, .html)", inputPlaceholder:"Запитайте щось…",
+      inputPlaceholderAuth:"Введіть код доступу для використання ШІ", sendAria:"Надіслати",
+      emptyTitle:"Чим можу допомогти вам сьогодні?",
+      emptyText:"Готовий допомогти з розробкою, текстами, аналізом даних і повсякденними завданнями. Сформулюйте запит нижче.",
+      youLabel:"Я", aiLabel:"ШІ", copy:"Копіювати", copied:"Скопійовано", edit:"Змінити", regenerate:"Перегенерувати",
+      aiThinking:"ШІ думає...", searchingWeb:"Шукаю інформацію в мережі...", formingAnswer:"Формую відповідь...", combiningAnswers:"Об'єдную найкращу відповідь...",
+      errorReply:"Не вдалося отримати відповідь.", emptyChatAlert:"Чат порожній!", exportSenderUser:"Ви",
+      fileTypeError:"Підтримуються лише файли: .txt, .js, .py, .html",
+      fileSizeError:"Файл занадто великий (максимум 300 КБ).", fileReadError:"Не вдалося прочитати вміст файлу.",
+      guestName:"Гість", guestStatus:"Потрібен вхід", profileActiveStatus:"Профіль активний",
+      toggleThemeTitle:"Перемкнути тему", logoutTitle:"Вийти", unpin:"Відкріпити", pin:"Закріпити",
+      rename:"Перейменувати", renamePrompt:"Нова назва чату:", languageBtnTitle:"Змінити мову",
+      languageModalTitle:"Виберіть мову", sourceLabel:"Джерело"
+    }
+  };
+
+  let currentLang = localStorage.getItem('ai_lang') || 'ru';
+  if (!localStorage.getItem('ai_lang_user_set')) currentLang = 'ru';
+  if (!TRANSLATIONS[currentLang]) currentLang = 'ru';
+
+  function t(key) {
+    return (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key])
+      || TRANSLATIONS.en[key]
+      || key;
+  }
+
+  // UI Elements
+  const menuToggleBtn = document.getElementById('menuToggleBtn');
+  const sidebar = document.getElementById('sidebar');
+  const sidebarOverlay = document.getElementById('sidebarOverlay');
+  const chatListEl = document.getElementById('chatList');
+  const newChatBtn = document.getElementById('newChatBtn');
+  const profileCard = document.getElementById('profileCard');
+  const chatSearchInput = document.getElementById('chatSearchInput');
+  const exportChatBtn = document.getElementById('exportChatBtn');
+  const apiSettingsBtn = document.getElementById('apiSettingsBtn');
+  const apiSettingsModal = document.getElementById('apiSettingsModal');
+  const groqKeyInput = document.getElementById('groqKeyInput');
+  const openrouterKeyInput = document.getElementById('openrouterKeyInput');
+  const feloKeyInput = document.getElementById('feloKeyInput');
+  const tavilyKeyInput = document.getElementById('tavilyKeyInput');
+  const gnewsKeyInput = document.getElementById('gnewsKeyInput');
+  const modelModeSelect = document.getElementById('modelModeSelect');
+  const responseLanguageSelect = document.getElementById('responseLanguageSelect');
+  const apiSettingsError = document.getElementById('apiSettingsError');
+  const apiProviderList = document.getElementById('apiProviderList');
+  const checkApiKeysBtn = document.getElementById('checkApiKeysBtn');
+  const apiCheckState = { groq:null, openrouter:null, felo:null, tavily:null, gnews:null };
+  const apiCheckTimes = { groq:0, openrouter:0, felo:0, tavily:0, gnews:0 };
+  const API_CHECK_STORAGE_KEY = 'zenith_api_check_v1';
+  const API_KEY_FIELDS = { groq:'groqKey', openrouter:'openrouterKey', felo:'feloKey', tavily:'tavilyKey', gnews:'gnewsKey' };
+  // короткий отпечаток ключа: если ключ поменяли, старый результат проверки не применяется (сам ключ тут не хранится)
+  function apiKeyFingerprint(key){ let h=5381; for(let i=0;i<key.length;i++) h=((h<<5)+h+key.charCodeAt(i))|0; return (h>>>0).toString(36)+key.length; }
+  function readApiCheckStore(){ try{ return JSON.parse(localStorage.getItem(API_CHECK_STORAGE_KEY)||'{}')||{}; }catch(_){ return {}; } }
+  function saveApiCheckResult(id,state,key){
+    const store=readApiCheckStore();
+    store[id]={ s:state, t:Date.now(), h:apiKeyFingerprint(key) };
+    try{ localStorage.setItem(API_CHECK_STORAGE_KEY,JSON.stringify(store)); }catch(_){}
+    apiCheckTimes[id]=store[id].t;
+  }
+  // подтягиваем сохранённые результаты для текущих (сохранённых) ключей
+  function hydrateApiCheckState(cfg){
+    const store=readApiCheckStore();
+    Object.keys(apiCheckState).forEach(id=>{
+      const key=(cfg&&cfg[API_KEY_FIELDS[id]])||''; const r=store[id];
+      if(key && r && r.h===apiKeyFingerprint(key) && [true,false,'limit','unverified'].includes(r.s)){ apiCheckState[id]=r.s; apiCheckTimes[id]=r.t||0; }
+      else { apiCheckState[id]=null; apiCheckTimes[id]=0; }
+    });
+  }
+  function ruPlural(n,one,few,many){ const a=Math.abs(n)%100,b=a%10; if(a>10&&a<20)return many; if(b>1&&b<5)return few; if(b===1)return one; return many; }
+  function formatTimeAgo(ts){
+    const sec=Math.max(0,Math.floor((Date.now()-ts)/1000));
+    if(sec<5) return 'только что';
+    if(sec<60) return `${sec} ${ruPlural(sec,'секунду','секунды','секунд')} назад`;
+    const min=Math.floor(sec/60); if(min<60) return min===1?'минуту назад':`${min} ${ruPlural(min,'минуту','минуты','минут')} назад`;
+    const hr=Math.floor(min/60); if(hr<24) return hr===1?'1 час назад':`${hr} ${ruPlural(hr,'час','часа','часов')} назад`;
+    const day=Math.floor(hr/24); if(day<30) return day===1?'1 день назад':`${day} ${ruPlural(day,'день','дня','дней')} назад`;
+    const mon=Math.floor(day/30); if(mon<12) return mon===1?'месяц назад':`${mon} ${ruPlural(mon,'месяц','месяца','месяцев')} назад`;
+    const yr=Math.floor(day/365)||1; return yr===1?'год назад':`${yr} ${ruPlural(yr,'год','года','лет')} назад`;
+  }
+  function updateApiCheckTime(){
+    const el=document.getElementById('apiCheckTime'); if(!el)return;
+    const last=Math.max(0,...Object.keys(apiCheckState).filter(id=>apiCheckState[id]!==null&&apiCheckState[id]!=='checking').map(id=>apiCheckTimes[id]||0));
+    if(!last){ el.textContent='ещё не проводилась'; el.removeAttribute('title'); return; }
+    el.textContent=formatTimeAgo(last);
+    el.title=new Date(last).toLocaleString('ru-RU');
+  }
+  setInterval(updateApiCheckTime,1000);
+
+  const langBtn = document.getElementById('langBtn');
+  const langModal = document.getElementById('langModal');
+  const langList = document.getElementById('langList');
+  const closeLangBtn = document.getElementById('closeLangBtn');
+  
+  const deleteModal = document.getElementById('deleteModal');
+  const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+  const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+
+  const authModal = document.getElementById('authModal');
+  const authCodeInput = document.getElementById('authCodeInput');
+  const authSubmitBtn = document.getElementById('authSubmitBtn');
+  const authError = document.getElementById('authError');
+
+  const chatWrap = document.getElementById('chatWrap');
+  const chatCol = document.getElementById('chatCol');
+  const input = document.getElementById('input');
+  const sendBtn = document.getElementById('sendBtn');
+  const stopBtn = document.getElementById('stopBtn');
+  const webSearchBar = document.getElementById('webSearchBar');
+  const attachBtn = document.getElementById('attachBtn');
+  const fileInput = document.getElementById('fileInput');
+  const filePreview = document.getElementById('filePreview');
+  const filePreviewName = document.getElementById('filePreviewName');
+  const filePreviewRemove = document.getElementById('filePreviewRemove');
+  const modeSelect = document.getElementById('modeSelect');
+  const folderListEl = document.getElementById('folderList');
+  let libraryFilter = 'all';
+  let selectedFolder = '';
+  let pendingImageData = null;
+  modeSelect?.addEventListener('change',()=>{const c=getActiveChat();if(c){c.mode=modeSelect.value;saveData();}});
+
+  // App State
+  let chats = JSON.parse(localStorage.getItem('ai_chats') || '[]');
+  let activeChatId = localStorage.getItem('ai_active_chat_id') || null;
+  let currentUser = JSON.parse(localStorage.getItem('ai_user_session') || 'null');
+  let busy = false;
+  let activeRequestController = null;
+  let interruptedPartialAnswer = '';
+  const API_STATS_KEY = 'zenith_api_stats_v1';
+  let activeProviderLabel = '';
+  let pendingDeleteId = null;
+  let attachedFile = null;
+  const ALLOWED_FILE_EXT = ['.txt', '.js', '.py', '.html', '.pdf', '.docx', '.png', '.jpg', '.jpeg', '.webp'];
+
+  /* ---- ТЕМА (ПО УМОЛЧАНИЮ СВЕТЛАЯ) ---- */
+  function initTheme() {
+    const savedTheme = localStorage.getItem('ai_theme');
+    if (savedTheme === 'dark') {
+      document.body.classList.add('dark-mode');
+    } else {
+      document.body.classList.remove('dark-mode');
+    }
+  }
+
+  function toggleTheme() {
+    document.body.classList.toggle('dark-mode');
+    const isDark = document.body.classList.contains('dark-mode');
+    localStorage.setItem('ai_theme', isDark ? 'dark' : 'light');
+    renderProfileSection(currentUser);
+  }
+
+  /* ---- ПРИМЕНЕНИЕ ПЕРЕВОДА К ИНТЕРФЕЙСУ ---- */
+  function applyTranslations() {
+    document.documentElement.lang = currentLang;
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      el.textContent = t(el.getAttribute('data-i18n'));
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach(el => {
+      el.title = t(el.getAttribute('data-i18n-title'));
+    });
+    document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+      el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria')));
+    });
+
+    // Плейсхолдер поля ввода зависит ещё и от статуса авторизации
+    input.placeholder = currentUser ? t('inputPlaceholder') : t('inputPlaceholderAuth');
+
+    renderLangList();
+    renderProfileSection(currentUser);
+    renderSidebarChats();
+    renderCurrentChat();
+  }
+
+  function renderLangList() {
+    langList.innerHTML = '';
+    const sorted = LANGUAGES.slice().sort((a, b) => a.native.localeCompare(b.native));
+    sorted.forEach(lang => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'lang-item' + (lang.code === currentLang ? ' active' : '');
+      item.innerHTML = `<span>${escapeHtml(lang.native)}</span><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></span>`;
+      item.addEventListener('click', () => {
+        currentLang = lang.code;
+        localStorage.setItem('ai_lang', currentLang);
+        localStorage.setItem('ai_lang_user_set','1');
+        applyTranslations();
+        langModal.classList.remove('active');
+      });
+      langList.appendChild(item);
+    });
+  }
+
+  function readApiStats(){try{return JSON.parse(localStorage.getItem(API_STATS_KEY)||'{"total":0,"errors":0,"duration":0,"providers":{}}')}catch(_){return {total:0,errors:0,duration:0,providers:{}}}}
+  function recordApiStat(provider, duration, ok){
+    const stats=readApiStats(); const id=provider||'unknown';
+    stats.total=(stats.total||0)+1; stats.duration=(stats.duration||0)+Math.max(0,duration||0);
+    if(!ok)stats.errors=(stats.errors||0)+1;
+    stats.providers=stats.providers||{}; const item=stats.providers[id]||{total:0,errors:0,duration:0};
+    item.total++; item.duration+=Math.max(0,duration||0); if(!ok)item.errors++; stats.providers[id]=item;
+    try{localStorage.setItem(API_STATS_KEY,JSON.stringify(stats))}catch(_){}
+    renderApiStats();
+  }
+  function renderApiStats(){
+    const stats=readApiStats();
+    const el=id=>document.getElementById(id);
+    if(!el('apiStatRequests'))return;
+    el('apiStatRequests').textContent=stats.total||0; el('apiStatErrors').textContent=stats.errors||0; el('apiStatErrors').classList.toggle('has-errors',(stats.errors||0)>0);
+    el('apiStatAvg').textContent=stats.total?`${Math.round((stats.duration||0)/stats.total/10)/100}s`:'—';
+    const names={groq:'Groq',openrouter:'OpenRouter',felo:'Felo.ai',tavily:'Tavily',gnews:'GNews'};
+    const list=el('apiStatsList'); list.innerHTML='';
+    Object.entries(stats.providers||{}).forEach(([id,v])=>{const row=document.createElement('div');row.className='api-stat-row';const name=document.createElement('span');name.className='api-stat-name';name.textContent=names[id]||id;const value=document.createElement('span');value.className='api-stat-meta';value.textContent=`${v.total} запросов · ${v.errors} ошибок · ${v.total?Math.round(v.duration/v.total/10)/100+'s':'—'}`;row.append(name,value);list.appendChild(row)});
+    if(!list.children.length){const empty=document.createElement('div');empty.className='api-stat-row empty';empty.textContent='Запросов пока нет';list.appendChild(empty)}
+  }
+  document.getElementById('resetApiStatsBtn')?.addEventListener('click',()=>{if(confirm('Сбросить статистику API?')){localStorage.removeItem(API_STATS_KEY);renderApiStats()}});
+
+  function openApiSettings() {
+    const cfg = getApiConfig();
+    groqKeyInput.value = cfg.groqKey || '';
+    openrouterKeyInput.value = cfg.openrouterKey || '';
+    feloKeyInput.value = cfg.feloKey || '';
+    tavilyKeyInput.value = cfg.tavilyKey || '';
+    gnewsKeyInput.value = cfg.gnewsKey || '';
+    modelModeSelect.value = cfg.modelMode === 'felo' ? 'auto' : (cfg.modelMode || 'auto');
+    responseLanguageSelect.value = cfg.responseLanguage || 'auto';
+    apiSettingsError.style.display = 'none';
+    hydrateApiCheckState(cfg);
+    renderApiProviderStatus(cfg);
+    renderApiStats();
+    apiSettingsModal.classList.add('active');
+  }
+
+  function renderApiProviderStatus(cfg = getApiConfig()) {
+    if (!apiProviderList) return;
+    const providers = [
+      ['groq','Groq',cfg.groqKey], ['openrouter','OpenRouter',cfg.openrouterKey],
+      ['felo','Felo.ai',cfg.feloKey], ['tavily','Tavily',cfg.tavilyKey], ['gnews','GNews',cfg.gnewsKey]
+    ];
+    apiProviderList.innerHTML = '';
+    providers.forEach(([id,name,key]) => {
+      const state = apiCheckState[id];
+      const row = document.createElement('div');
+      row.className = 'api-provider-row' + (key ? ' is-connected' : '') + (state === true ? ' is-ok' : state === false ? ' is-bad' : state === 'checking' ? ' is-checking' : (state === 'limit' || state === 'unverified') ? ' is-warn' : '');
+      const dot = document.createElement('span'); dot.className = 'api-provider-dot';
+      const info = document.createElement('div'); info.className = 'api-provider-info';
+      const title = document.createElement('span'); title.className = 'api-provider-name'; title.textContent = name;
+      const sub = document.createElement('span'); sub.className = 'api-provider-sub';
+      sub.textContent = !key ? 'Ключ не указан' : state === 'limit' ? 'Ключ принят, но достигнут лимит или ограничение тарифа' : state === 'unverified' ? 'Браузер не дал проверить — ключ может работать' : 'Ключ добавлен';
+      info.append(title, sub);
+      const status = document.createElement('span');
+      status.className = 'api-provider-state' + (state === true ? ' ok' : state === false ? ' bad' : state === 'checking' ? ' checking' : (state === 'limit' || state === 'unverified') ? ' warn' : '');
+      status.textContent = !key ? 'Нет ключа' : state === 'checking' ? 'Проверяется…' : state === true ? 'Доступен' : state === false ? 'Недоступен' : state === 'limit' ? 'Лимит' : state === 'unverified' ? 'Не удалось проверить' : 'Не проверен';
+      row.append(dot, info, status); apiProviderList.appendChild(row);
+    });
+    updateApiCheckTime();
+  }
+
+  async function checkConfiguredApis() {
+    const cfg = {
+      groqKey: groqKeyInput.value.trim(), openrouterKey: openrouterKeyInput.value.trim(),
+      feloKey: feloKeyInput.value.trim(), tavilyKey: tavilyKeyInput.value.trim(),
+      gnewsKey: gnewsKeyInput.value.trim()
+    };
+    const checks = [
+      ['groq',cfg.groqKey,async()=>{const r=await fetch('https://api.groq.com/openai/v1/models',{headers:{Authorization:`Bearer ${cfg.groqKey}`}});if(!r.ok)throw new Error(String(r.status));}],
+      ['openrouter',cfg.openrouterKey,async()=>{const r=await fetch('https://openrouter.ai/api/v1/models',{headers:{Authorization:`Bearer ${cfg.openrouterKey}`,'HTTP-Referer':location.href,'X-Title':'Zenith AI'}});if(!r.ok)throw new Error(String(r.status));}],
+      ['felo',cfg.feloKey,async()=>{const r=await fetch('https://openapi.felo.ai/api/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${cfg.feloKey}`},body:JSON.stringify({model:MODEL_IDS.feloDefault,messages:[{role:'user',content:'Reply with OK'}],max_tokens:1,stream:false})});if(!r.ok)throw new Error(String(r.status));}],
+      ['tavily',cfg.tavilyKey,async()=>{const r=await fetch('https://api.tavily.com/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:cfg.tavilyKey,query:'Zenith AI API connection test',max_results:1})});if(!r.ok)throw new Error(String(r.status));}],
+      ['gnews',cfg.gnewsKey,async()=>{const r=await fetch(`https://gnews.io/api/v4/search?q=test&lang=en&max=1&apikey=${encodeURIComponent(cfg.gnewsKey)}`);if(!r.ok)throw new Error(String(r.status));}],
+    ];
+    checkApiKeysBtn.disabled = true; checkApiKeysBtn.textContent = 'Проверка…';
+    checks.forEach(([id,key])=>{if(key)apiCheckState[id]='checking';else{apiCheckState[id]=null;apiCheckTimes[id]=0;}});
+    renderApiProviderStatus(cfg);
+    await Promise.all(checks.map(async([id,key,run])=>{
+      if(!key)return;
+      try{await run();apiCheckState[id]=true;saveApiCheckResult(id,true,key);}catch(e){
+        console.warn(`${id} API check failed`,e);
+        const code=parseInt(e&&e.message,10);
+        // 429 — ключ принят, но лимит; сетевая ошибка/CORS (TypeError) — проверить из браузера не удалось, ключ может быть рабочим;
+        // GNews 403 — квота исчерпана или домен не разрешён тарифом, а не обязательно неверный ключ
+        if(code===429||(id==='gnews'&&code===403))apiCheckState[id]='limit';
+        else if(e instanceof TypeError||!code)apiCheckState[id]='unverified';
+        else apiCheckState[id]=false;
+        saveApiCheckResult(id,apiCheckState[id],key);
+      }
+      renderApiProviderStatus(cfg);
+    }));
+    checkApiKeysBtn.disabled = false; checkApiKeysBtn.textContent = 'Проверить';
+  }
+
+  checkApiKeysBtn?.addEventListener('click',checkConfiguredApis);
+
+  apiSettingsBtn.addEventListener('click', openApiSettings);
+  document.getElementById('cancelApiSettingsBtn').addEventListener('click', () => apiSettingsModal.classList.remove('active'));
+  document.getElementById('saveApiSettingsBtn').addEventListener('click', () => {
+    const cfg = {
+      groqKey: groqKeyInput.value.trim(),
+      openrouterKey: openrouterKeyInput.value.trim(),
+      feloKey: feloKeyInput.value.trim(),
+      feloModel: MODEL_IDS.feloDefault,
+      tavilyKey: tavilyKeyInput.value.trim(),
+      gnewsKey: gnewsKeyInput.value.trim(),
+      modelMode: modelModeSelect.value,
+      responseLanguage: responseLanguageSelect.value
+    };
+    if (!cfg.groqKey && !cfg.openrouterKey && !cfg.feloKey) {
+      apiSettingsError.textContent = 'Добавь хотя бы один ключ: Groq, OpenRouter или Felo.ai.';
+      apiSettingsError.style.display = 'block';
+      return;
+    }
+    localStorage.setItem(API_CONFIG_STORAGE_KEY, JSON.stringify(cfg));
+    hydrateApiCheckState(cfg);
+    apiSettingsModal.classList.remove('active');
+    document.body.classList.remove('api-first-run');
+    alert('Настройки API сохранены в этом браузере.');
+  });
+
+  langBtn.addEventListener('click', () => {
+    renderLangList();
+    langModal.classList.add('active');
+  });
+  closeLangBtn.addEventListener('click', () => {
+    langModal.classList.remove('active');
+  });
+
+  /* ---- ИНИЦИАЛИЗАЦИЯ ---- */
+  function init() {
+    initTheme();
+    applyTranslations();
+    checkAuth();
+    if (chats.length === 0) {
+      createNewChat(false);
+    } else if (!activeChatId || !chats.find(c => c.id === activeChatId)) {
+      activeChatId = chats[0].id;
+    }
+    saveData();
+    renderSidebarChats();
+    renderCurrentChat();
+    try {
+      const draft = sessionStorage.getItem('zenith_unsent_draft');
+      if (draft && !input.value) {
+        input.value = draft;
+        input.style.height = '24px';
+        input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+      }
+    } catch (_) {}
+    updateWebSearchState();
+  }
+
+  /* ---- ЭКСПОРТ ДИАЛОГА В ФАЙЛ (.TXT) ---- */
+  exportChatBtn.addEventListener('click', () => {
+    const currentChat = getActiveChat();
+    if (!currentChat || (currentChat.history.length === 0 && !(currentChat.branches?.length))) {
+      alert(t('emptyChatAlert'));
+      return;
+    }
+    
+    let textContent = `=== Zenith AI Chat: ${currentChat.title} ===\n\n`;
+    currentChat.history.forEach(m => {
+      const sender = m.role === 'user' ? t('exportSenderUser') : 'Zenith AI';
+      textContent += `[${sender}]:\n${m.content}\n\n----------------------------------------\n\n`;
+    });
+
+    const blob = new Blob(['\uFEFF' + textContent], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${currentChat.title.replace(/[/\\?%*:|"<>]/g, '-')}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  /* ---- ПОИСК ПО ИСТОРИИ ---- */
+  chatSearchInput.addEventListener('input', () => {
+    renderSidebarChats();
+  });
+
+  /* ---- ЛОГИКА ВЕБ-ПОИСКА ---- */
+  webSearchBar.addEventListener('click', (event) => {
+    if (!event.target.closest('.web-search-trigger')) return;
+    let val = input.value;
+    if (val.startsWith('/')) {
+      input.value = val.replace(/^\/\s*/, '');
+    } else {
+      input.value = '/ ' + val;
+    }
+    input.focus();
+    updateWebSearchState();
+  });
+
+  function updateWebSearchState() {
+    const val = input.value.trim();
+    if (val.startsWith('/')) {
+      webSearchBar.classList.add('active');
+    } else {
+      webSearchBar.classList.remove('active');
+    }
+  }
+
+  /* ---- ЗАГРУЗКА ФАЙЛОВ (.txt, .js, .py, .html) ---- */
+  attachBtn.addEventListener('click', () => {
+    if (busy || attachBtn.disabled) return;
+    fileInput.click();
+  });
+
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files[0]; fileInput.value = ''; if (!file) return;
+    const ext = '.' + file.name.split('.').pop().toLowerCase();
+    if (!ALLOWED_FILE_EXT.includes(ext)) { alert('Формат не поддерживается. Разрешены PDF, DOCX, изображения и текстовые файлы.'); return; }
+    if (file.size > 12 * 1024 * 1024) { alert('Файл слишком большой. Максимум 12 МБ.'); return; }
+    try {
+      if (['.png','.jpg','.jpeg','.webp'].includes(ext)) {
+        const dataUrl = await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});
+        pendingImageData = { dataUrl, mimeType:file.type || 'image/jpeg', name:file.name };
+        attachedFile = {name:file.name, content:'[Изображение будет отправлено модели с поддержкой vision]', isImage:true};
+      } else if (ext === '.pdf') {
+        if (!window.pdfjsLib) throw new Error('Не загрузился PDF.js. Проверь интернет-соединение.');
+        pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        const buf=await file.arrayBuffer(), pdf=await pdfjsLib.getDocument({data:buf}).promise; let parts=[];
+        const pagesToRead=Math.min(pdf.numPages,35);
+        for(let n=1;n<=pagesToRead;n++){
+          const page=await pdf.getPage(n), tc=await page.getTextContent();
+          const items=tc.items.filter(x=>x.str && x.str.trim()).map(x=>({text:x.str.trim(),x:x.transform?.[4]||0,y:x.transform?.[5]||0}));
+          items.sort((a,b)=>Math.abs(b.y-a.y)>2?b.y-a.y:a.x-b.x);
+          const lines=[];
+          for(const item of items){let line=lines.find(v=>Math.abs(v.y-item.y)<=2);if(!line){line={y:item.y,items:[]};lines.push(line);}line.items.push(item);}
+          lines.sort((a,b)=>b.y-a.y);
+          parts.push(lines.map(line=>line.items.sort((a,b)=>a.x-b.x).map(v=>v.text).join(' ')).join('\n'));
+        }
+        const extracted=parts.join('\n\n').trim(); if(!extracted) throw new Error('В PDF не найден текст. Возможно, это скан: OCR пока не поддерживается.');
+        attachedFile={name:file.name,content:extracted.slice(0,90000)};
+        if(pdf.numPages>pagesToRead) alert(`В PDF ${pdf.numPages} страниц. Для обработки извлечены первые ${pagesToRead}; остальные пока не включены.`);
+        if(extracted.length>90000) alert('Текст PDF слишком большой. Для отправки сохранены первые 90 000 символов.');
+      } else if (ext === '.docx') {
+        if (!window.mammoth) throw new Error('Не загрузился DOCX-парсер. Проверь интернет-соединение.');
+        const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});
+        attachedFile={name:file.name,content:result.value.slice(0,90000)};
+      } else {
+        const content=await file.text(); attachedFile={name:file.name,content:content.slice(0,90000)};
+      }
+      filePreviewName.textContent=file.name; filePreview.style.display='flex';
+    } catch(err) { alert(err.message || 'Не удалось прочитать файл.'); attachedFile=null; pendingImageData=null; }
+  });
+  filePreviewRemove.addEventListener('click', () => {
+    clearAttachedFile();
+  });
+
+  function clearAttachedFile() {
+    attachedFile = null;
+    pendingImageData = null;
+    fileInput.value = '';
+    filePreview.style.display = 'none';
+    filePreviewName.textContent = '';
+  }
+
+  function getFileLang(name) {
+    const ext = name.split('.').pop().toLowerCase();
+    const map = { js: 'javascript', py: 'python', html: 'html', txt: 'text' };
+    return map[ext] || '';
+  }
+
+  function buildMessageWithFile(text, file) {
+    if (!file) return text;
+    if (file.isImage) return `${text || 'Опиши прикреплённое изображение.'}\n\n[Изображение: ${file.name}]`;
+    const prefix = text ? text + '\n\n' : '';
+    return `${prefix}📎 Прикреплённый файл: ${file.name}\n\`\`\`${getFileLang(file.name)}\n${file.content}\n\`\`\``;
+  }
+
+  /* ---- АВТОМАТИЧЕСКОЕ ОПРЕДЕЛЕНИЕ НЕОБХОДИМОСТИ ПОИСКА В СЕТИ ----
+     Модель (Llama 3.3) обучена на данных, актуальных примерно до 2024 года.
+     Если пользователь явно не включил поиск ("/"), но вопрос похож на
+     запрос свежей/актуальной информации, поиск включается автоматически. */
+  function classifySearch(text) {
+    const q = (text || '').toLowerCase();
+    if (!q.trim()) return 'none';
+    const newsHints = ['новости','новость','новостях','breaking news','headlines','latest news','события сегодня','что произошло'];
+    if (newsHints.some(x => q.includes(x))) return 'news';
+    const currentHints = ['сегодня','сейчас','на данный момент','текущ','актуальн','последн','свеж','2025','2026','2027','2028','курс валют','курс доллара','курс евро','погода','кто сейчас','latest','right now','up to date','цена на','стоимост','котировк','счет матча','результат матча','кто выиграл','кто победил','вышел ли','релиз','новая версия','последняя версия','найди в интернете','поищи в интернете','найди информацию','источники'];
+    if (currentHints.some(x => q.includes(x))) return 'general';
+    return 'none';
+  }
+  function needsWebSearch(text) { return classifySearch(text) !== 'none'; }
+
+  function detectResponseLanguage(text, cfg) {
+    const forced = cfg.responseLanguage || 'auto';
+    if (forced === 'ui') {
+      const info = LANGUAGES.find(l => l.code === currentLang);
+      return info ? info.englishName : 'English';
+    }
+    if (forced !== 'auto') return forced;
+    const q = text || '';
+    if (/[іїєґ]/i.test(q) || /\b(що|це|будь ласка|дякую|зроби|можеш|потрібно|мені|який|яка|чому)\b/i.test(q)) return 'Ukrainian';
+    if (/[ыэъё]/i.test(q) || /\b(что|это|пожалуйста|спасибо|сделай|можешь|нужно|мне|какой|какая|почему)\b/i.test(q)) return 'Russian';
+    if (/[а-я]/i.test(q)) return 'Russian';
+    if (/[äöüß]/i.test(q)) return 'German';
+    if (/[¿¡ñ]/i.test(q)) return 'Spanish';
+    return 'the same language as the latest user message';
+  }
+
+  function getChatMemory(chat) {
+    if (!chat) return { summary: '', facts: [] };
+    chat.memory = chat.memory || { summary: '', facts: [] };
+    chat.memory.facts = Array.isArray(chat.memory.facts) ? chat.memory.facts : [];
+    return chat.memory;
+  }
+  function updateChatMemory(chat) {
+    const memory = getChatMemory(chat);
+    const history = chat.history || [];
+    const old = history.slice(0, Math.max(0, history.length - 14));
+    if (old.length) {
+      const compact = old.slice(-24).map(m => (m.role === 'user' ? 'User: ' : 'Assistant: ') + String(m.content || '').replace(/\s+/g, ' ').slice(0, 260));
+      memory.summary = compact.join('\n').slice(-3200);
+    }
+    // Explicit user memory requests are kept separately from the rolling summary.
+    history.filter(m => m.role === 'user').forEach(m => {
+      const match = String(m.content || '').match(/(?:запомни|помни|remember(?: that)?|keep in mind)[: ,]*(.{8,220})/i);
+      if (match && !memory.facts.includes(match[1].trim())) memory.facts.push(match[1].trim());
+    });
+    memory.facts = memory.facts.slice(-30);
+    chat.memory = memory;
+  }
+
+  function buildContextMessages(chat) {
+    const history = chat?.history || [];
+    const memory = getChatMemory(chat);
+    const recent = history.slice(-14).map(m => ({ role: m.role, content: m.content }));
+    const summaryParts = [];
+    if (memory.summary) summaryParts.push('Earlier conversation summary:\n' + memory.summary);
+    if (memory.facts.length) summaryParts.push('Explicitly saved user facts/preferences:\n- ' + memory.facts.join('\n- '));
+    if (summaryParts.length) recent.unshift({ role: 'system', content: summaryParts.join('\n\n') });
+    return recent;
+  }
+
+  /* ---- АВТОРИЗАЦИЯ И ПРОФИЛЬ ---- */
+  function checkAuth() {
+    if (!currentUser) {
+      authModal.classList.add('active');
+      input.disabled = true;
+      sendBtn.disabled = true;
+      attachBtn.disabled = true;
+      input.placeholder = t('inputPlaceholderAuth');
+      renderProfileSection(null);
+    } else {
+      authModal.classList.remove('active');
+      input.disabled = false;
+      sendBtn.disabled = false;
+      attachBtn.disabled = false;
+      input.placeholder = t('inputPlaceholder');
+      renderProfileSection(currentUser);
+    }
+    updateGNewsTagVisibility();
+  }
+
+  function updateGNewsTagVisibility() {
+    const gnewsTag = document.getElementById('gnewsTag');
+    if (!gnewsTag) return;
+    const isDevAccount = currentUser && currentUser.code === 'Dev';
+    gnewsTag.style.display = isDevAccount ? 'inline-flex' : 'none';
+  }
+
+  authSubmitBtn.addEventListener('click', () => {
+    const code = authCodeInput.value.trim();
+    // Кириллические «двойники» (С, а, о, е, р, к, х, у, м, т, в, н, і…) приводим к обычным английским буквам
+    const homoglyphs = {'А':'A','В':'B','С':'C','Е':'E','Н':'H','І':'I','К':'K','М':'M','О':'O','Р':'P','Т':'T','Х':'X','а':'a','с':'c','е':'e','і':'i','о':'o','р':'p','х':'x','у':'y','к':'k','м':'m','т':'t','н':'h','в':'b'};
+    const latin = c => c.replace(/[\u0400-\u04FF]/g, ch => homoglyphs[ch] || ch);
+    const found = ALLOWED_PROFILES.find(p => p.code === code || p.code === latin(code));
+    
+    if (found) {
+      currentUser = { code: found.code, name: found.name };
+      localStorage.setItem('ai_user_session', JSON.stringify(currentUser));
+      authError.style.display = 'none';
+      authCodeInput.value = '';
+      checkAuth();
+      ensureApiSetup();
+    } else {
+      authError.style.display = 'block';
+    }
+  });
+
+  authCodeInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      authSubmitBtn.click();
+    }
+  });
+
+  function renderProfileSection(user) {
+    const isDark = document.body.classList.contains('dark-mode');
+    const themeIcon = isDark 
+      ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>`
+      : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+
+    if (!user) {
+      profileCard.innerHTML = `
+        <div class="profile-avatar">?</div>
+        <div class="profile-info">
+          <div class="profile-name">${t('guestName')}</div>
+          <div class="profile-status">${t('guestStatus')}</div>
+        </div>
+        <button class="icon-btn" id="themeToggleBtn" title="${t('toggleThemeTitle')}">${themeIcon}</button>
+      `;
+    } else {
+      profileCard.innerHTML = `
+        <div class="profile-avatar">${user.name.charAt(0).toUpperCase()}</div>
+        <div class="profile-info">
+          <div class="profile-name">${escapeHtml(user.name)}</div>
+          <div class="profile-status">${t('profileActiveStatus')}</div>
+        </div>
+        <button class="icon-btn" id="themeToggleBtn" title="${t('toggleThemeTitle')}">${themeIcon}</button>
+        <button class="icon-btn danger" id="logoutBtn" title="${t('logoutTitle')}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        </button>
+      `;
+      document.getElementById('logoutBtn')?.addEventListener('click', () => {
+        currentUser = null;
+        localStorage.removeItem('ai_user_session');
+        checkAuth();
+      });
+    }
+    document.getElementById('themeToggleBtn')?.addEventListener('click', toggleTheme);
+  }
+
+  /* ---- МЕНЮ И ЧАТЫ ---- */
+  menuToggleBtn.addEventListener('click', () => {
+    sidebar.classList.add('open');
+    sidebarOverlay.classList.add('active');
+  });
+  sidebarOverlay.addEventListener('click', closeSidebar);
+
+  function closeSidebar() {
+    sidebar.classList.remove('open');
+    sidebarOverlay.classList.remove('active');
+  }
+
+  function saveData() {
+    let saved = false;
+    while (!saved) {
+      try {
+        localStorage.setItem('ai_chats', JSON.stringify(chats));
+        localStorage.setItem('ai_active_chat_id', activeChatId);
+        saved = true;
+      } catch (e) {
+        if (chats.length > 1) {
+          chats.pop();
+          if (!chats.find(c => c.id === activeChatId)) {
+            activeChatId = chats[0].id;
+            renderCurrentChat();
+          }
+          renderSidebarChats();
+        } else {
+          console.error("Не удалось сохранить: память заполнена.");
+          break;
+        }
+      }
+    }
+  }
+
+  function createNewChat(switchToIt = true) {
+    const newChat = {
+      id: 'chat_' + Date.now(),
+      title: t('newChat'),
+      pinned: false,
+      history: []
+    };
+    chats.unshift(newChat);
+    if (switchToIt) {
+      activeChatId = newChat.id;
+    }
+    saveData();
+    renderSidebarChats();
+    if (switchToIt) {
+      renderCurrentChat();
+      closeSidebar();
+    }
+  }
+
+  newChatBtn.addEventListener('click', () => createNewChat(true));
+
+
+  function renderFolders(){if(!folderListEl)return;const folders=JSON.parse(localStorage.getItem('zenith_folders')||'[]');folderListEl.innerHTML='';if(!folders.length){const e=document.createElement('div');e.className='folder-empty';e.textContent='Папок пока нет';folderListEl.appendChild(e);return;}folders.forEach(name=>{const b=document.createElement('button');b.type='button';b.className='folder-chip'+(selectedFolder===name?' active':'');b.innerHTML='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';const t=document.createElement('span');t.textContent=name;b.appendChild(t);b.onclick=()=>{selectedFolder=selectedFolder===name?'':name;renderSidebarChats();};folderListEl.appendChild(b);});}
+  document.getElementById('addFolderBtn')?.addEventListener('click',()=>{const name=prompt('Название новой папки:');if(!name?.trim())return;const folders=JSON.parse(localStorage.getItem('zenith_folders')||'[]');if(!folders.includes(name.trim()))folders.push(name.trim());localStorage.setItem('zenith_folders',JSON.stringify(folders));renderSidebarChats();});
+  document.querySelectorAll('.library-filter').forEach(b=>b.addEventListener('click',()=>{libraryFilter=b.dataset.filter;selectedFolder='';document.querySelectorAll('.library-filter').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',x===b?'true':'false');});renderSidebarChats();}));
+
+  function renderSidebarChats() {
+    chatListEl.innerHTML = '';
+    renderFolders();
+    const query = chatSearchInput.value.trim().toLowerCase();
+
+    let filtered = chats.filter(c => {
+      if(libraryFilter==='archive' && !c.archived) return false;
+      if(libraryFilter==='favorites' && (c.archived || !c.history.some(m=>m.favorite))) return false;
+      if(libraryFilter==='all' && c.archived) return false;
+      if(selectedFolder && c.folder!==selectedFolder) return false;
+      if (!query) return true;
+      const titleMatch = c.title.toLowerCase().includes(query);
+      const historyMatch = c.history.some(m => m.content.toLowerCase().includes(query));
+      return titleMatch || historyMatch;
+    });
+
+    filtered.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+    filtered.forEach(chat => {
+      const item = document.createElement('div');
+      item.className = `chat-item ${chat.id === activeChatId ? 'active' : ''}`;
+      
+      const name = document.createElement('span');
+      name.className = 'chat-item-name';
+      
+      if (chat.pinned) {
+        name.innerHTML = `<span class="pin-badge">📌</span> ${escapeHtml(chat.title)}`;
+      } else {
+        name.textContent = chat.title;
+      }
+
+      const actions = document.createElement('div');
+      actions.className = 'chat-item-actions';
+
+      const pinBtn = document.createElement('button');
+      pinBtn.className = `icon-btn ${chat.pinned ? 'pinned' : ''}`;
+      pinBtn.title = chat.pinned ? t('unpin') : t('pin');
+      pinBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v8m0 0l4-4m-4 4L8 6m4 12v2m-6-6h12"/></svg>`;
+      pinBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        chat.pinned = !chat.pinned;
+        saveData();
+        renderSidebarChats();
+      });
+
+      const editBtn = document.createElement('button');
+      editBtn.className = 'icon-btn';
+      editBtn.title = t('rename');
+      editBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`;
+      editBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const newTitle = prompt(t('renamePrompt'), chat.title);
+        if (newTitle && newTitle.trim()) {
+          chat.title = newTitle.trim();
+          saveData();
+          renderSidebarChats();
+        }
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'icon-btn danger';
+      delBtn.title = t('delete');
+      delBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
+      delBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        pendingDeleteId = chat.id;
+        deleteModal.classList.add('active');
+      });
+
+      const archiveBtn=document.createElement('button');archiveBtn.className='icon-btn';archiveBtn.title=chat.archived?'Вернуть из архива':'В архив';archiveBtn.textContent=chat.archived?'↩':'▣';archiveBtn.addEventListener('click',e=>{e.stopPropagation();chat.archived=!chat.archived;saveData();renderSidebarChats();});
+      const folderBtn=document.createElement('button');folderBtn.className='icon-btn';folderBtn.title='Переместить в папку';folderBtn.textContent='▤';folderBtn.addEventListener('click',e=>{e.stopPropagation();const opts=(JSON.parse(localStorage.getItem('zenith_folders')||'[]'));const val=prompt('Название папки (пусто — без папки):',chat.folder||'');if(val!==null){chat.folder=val.trim();if(chat.folder&&!opts.includes(chat.folder)){opts.push(chat.folder);localStorage.setItem('zenith_folders',JSON.stringify(opts));}saveData();renderSidebarChats();}});
+      actions.appendChild(pinBtn);
+      actions.appendChild(folderBtn); actions.appendChild(archiveBtn);
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+
+      item.appendChild(name);
+      item.appendChild(actions);
+
+      item.addEventListener('click', () => {
+        activeChatId = chat.id;
+        saveData();
+        renderSidebarChats();
+        renderCurrentChat();
+        closeSidebar();
+      });
+
+      chatListEl.appendChild(item);
+    });
+  }
+
+  cancelDeleteBtn.addEventListener('click', () => {
+    deleteModal.classList.remove('active');
+    pendingDeleteId = null;
+  });
+
+  confirmDeleteBtn.addEventListener('click', () => {
+    if (pendingDeleteId) {
+      chats = chats.filter(c => c.id !== pendingDeleteId);
+      if (activeChatId === pendingDeleteId) {
+        activeChatId = chats.length > 0 ? chats[0].id : null;
+      }
+      if (chats.length === 0) {
+        createNewChat(false);
+      }
+      saveData();
+      renderSidebarChats();
+      renderCurrentChat();
+    }
+    deleteModal.classList.remove('active');
+    pendingDeleteId = null;
+  });
+
+  function getActiveChat() {
+    return chats.find(c => c.id === activeChatId);
+  }
+
+  /* ---- ОТОБРАЖЕНИЕ СООБЩЕНИЙ ---- */
+  function renderCurrentChat() {
+    chatCol.innerHTML = '';
+    const currentChat = getActiveChat();
+    
+    if (!currentChat || (currentChat.history.length === 0 && !(currentChat.branches?.length))) {
+      chatCol.innerHTML = `
+        <div class="empty" id="emptyState">
+          <h1>${t('emptyTitle')}</h1>
+          <p>${t('emptyText')}</p>
+        </div>
+      `;
+      return;
+    }
+
+    currentChat.history.forEach((m, idx) => {
+      addMessageToDOM(m.role, m.content, { sources: m.sources || [], model: m.model ? `${m.providerLabel || ''} · ${m.model}`.replace(/^ · /,'') : '' }, idx);
+    });
+    if(currentChat.branches?.length){const panel=document.createElement('div');panel.className='branch-panel';panel.innerHTML='<strong>Предыдущие версии диалога</strong>';currentChat.branches.forEach((branch,i)=>{const b=document.createElement('button');b.textContent=`Версия ${i+1} · ${new Date(branch.savedAt).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}`;b.addEventListener('click',()=>{const active=getActiveChat();const now={savedAt:Date.now(),history:JSON.parse(JSON.stringify(active.history))};active.branches[i]=now;active.history=JSON.parse(JSON.stringify(branch.history));saveData();renderCurrentChat();});panel.appendChild(b);});chatCol.appendChild(panel);}
+    if(modeSelect) modeSelect.value=currentChat.mode || 'smart';
+    chatWrap.scrollTop = chatWrap.scrollHeight;
+  }
+
+  input.addEventListener('input', () => {
+    try { sessionStorage.setItem('zenith_unsent_draft', input.value); } catch (_) {}
+    input.style.height = '24px';
+    input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+    updateWebSearchState();
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey){
+      e.preventDefault();
+      send();
+    }
+  });
+  sendBtn.addEventListener('click', send);
+  stopBtn.addEventListener('click', () => { if (activeRequestController) activeRequestController.abort(); });
+
+  function escapeHtml(str){
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+  function renderInline(text){
+    let safe = escapeHtml(text);
+    safe = safe.replace(/`([^`]+)`/g, '<code>$1</code>');
+    // Кликабельные ссылки [текст](url) — разрешаем только http(s)/mailto во избежание XSS
+    safe = safe.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (match, linkText, url) => {
+      const safeUrl = /^(https?:|mailto:)/i.test(url) ? url : '#';
+      return `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${linkText}</a>`;
+    });
+    safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    safe = safe.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>');
+    return safe;
+  }
+  function parseContent(text){
+    const parts = [];
+    const re = /```(\w*)\n?([\s\S]*?)```/g;
+    let last = 0, m;
+    while ((m = re.exec(text)) !== null){
+      if (m.index > last) parts.push({ type:'text', content: text.slice(last, m.index) });
+      parts.push({ type:'code', lang: m[1] || 'code', content: m[2].replace(/\n$/, '') });
+      last = re.lastIndex;
+    }
+    if (last < text.length) parts.push({ type:'text', content: text.slice(last) });
+    return parts;
+  }
+
+  /* ---- РАСШИРЕННЫЙ MARKDOWN: заголовки, списки, цитаты ---- */
+  function renderBlockMarkdown(container, text){
+    const lines = text.split('\n');
+    let i = 0;
+    let paragraphBuf = [];
+
+    function flushParagraph(){
+      if (paragraphBuf.length){
+        const p = document.createElement('p');
+        p.innerHTML = renderInline(paragraphBuf.join(' '));
+        container.appendChild(p);
+        paragraphBuf = [];
+      }
+    }
+
+    while (i < lines.length){
+      const line = lines[i];
+
+      // Заголовки: # ... ######
+      const headerMatch = line.match(/^(#{1,6})\s+(.+)$/);
+      if (headerMatch){
+        flushParagraph();
+        const level = headerMatch[1].length;
+        const h = document.createElement('h' + level);
+        h.innerHTML = renderInline(headerMatch[2].trim());
+        container.appendChild(h);
+        i++;
+        continue;
+      }
+
+      // Цитаты: > текст
+      if (/^>\s?/.test(line)){
+        flushParagraph();
+        const quoteLines = [];
+        while (i < lines.length && /^>\s?/.test(lines[i])){
+          quoteLines.push(lines[i].replace(/^>\s?/, ''));
+          i++;
+        }
+        const bq = document.createElement('blockquote');
+        const bqp = document.createElement('p');
+        bqp.innerHTML = renderInline(quoteLines.join('\n'));
+        bq.appendChild(bqp);
+        container.appendChild(bq);
+        continue;
+      }
+
+      // Маркированные списки: -, *
+      if (/^\s*[-*]\s+.+$/.test(line)){
+        flushParagraph();
+        const ul = document.createElement('ul');
+        while (i < lines.length && /^\s*[-*]\s+.+$/.test(lines[i])){
+          const li = document.createElement('li');
+          li.innerHTML = renderInline(lines[i].replace(/^\s*[-*]\s+/, ''));
+          ul.appendChild(li);
+          i++;
+        }
+        container.appendChild(ul);
+        continue;
+      }
+
+      // Нумерованные списки: 1. 2. ...
+      if (/^\s*\d+\.\s+.+$/.test(line)){
+        flushParagraph();
+        const ol = document.createElement('ol');
+        while (i < lines.length && /^\s*\d+\.\s+.+$/.test(lines[i])){
+          const li = document.createElement('li');
+          li.innerHTML = renderInline(lines[i].replace(/^\s*\d+\.\s+/, ''));
+          ol.appendChild(li);
+          i++;
+        }
+        container.appendChild(ol);
+        continue;
+      }
+
+      // Пустая строка — разрыв абзаца
+      if (line.trim() === ''){
+        flushParagraph();
+        i++;
+        continue;
+      }
+
+      // Обычная строка текста
+      paragraphBuf.push(line);
+      i++;
+    }
+
+    flushParagraph();
+  }
+
+  function buildCodeBlock(lang, code){
+    const box = document.createElement('div');
+    box.className = 'code-block';
+
+    const head = document.createElement('div');
+    head.className = 'code-block-head';
+    const langLabel = document.createElement('span');
+    langLabel.className = 'code-block-lang';
+    langLabel.textContent = (lang || 'code').replace(/^language-/, '').toUpperCase();
+    const actions = document.createElement('div');
+    actions.className = 'code-block-actions';
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'code-icon-btn';
+    copyBtn.title = 'Скопировать код';
+    copyBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Копировать</span>';
+    copyBtn.addEventListener('click', async () => {
+      const label = copyBtn.querySelector('span');
+      try {
+        if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(code);
+        else {
+          const area = document.createElement('textarea'); area.value = code; area.style.position = 'fixed'; area.style.opacity = '0';
+          document.body.appendChild(area); area.select(); const ok = document.execCommand('copy'); area.remove(); if (!ok) throw new Error('copy failed');
+        }
+        label.textContent = 'Скопировано';
+      } catch (_) { label.textContent = 'Не удалось'; }
+      setTimeout(() => { label.textContent = 'Копировать'; }, 1600);
+    });
+
+    const downloadBtn = document.createElement('button');
+    downloadBtn.type = 'button';
+    downloadBtn.className = 'code-icon-btn';
+    downloadBtn.title = 'Скачать код';
+    downloadBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg><span>Скачать</span>';
+    downloadBtn.addEventListener('click', () => {
+      const extMap = { javascript:'js', js:'js', typescript:'ts', ts:'ts', python:'py', py:'py', html:'html', css:'css', json:'json', xml:'xml', sql:'sql', bash:'sh', shell:'sh', sh:'sh', java:'java', c:'c', cpp:'cpp', csharp:'cs', cs:'cs', php:'php', ruby:'rb', go:'go', rust:'rs', yaml:'yml', yml:'yml', markdown:'md', md:'md' };
+      const key = String(lang || '').toLowerCase().replace(/^language-/, '');
+      const ext = extMap[key] || 'txt';
+      const blob = new Blob([code], { type:'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob); const a = document.createElement('a');
+      a.href = url; a.download = `zenith-code.${ext}`; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    actions.append(copyBtn, downloadBtn);
+    head.append(langLabel, actions);
+    const pre = document.createElement('pre');
+    const codeEl = document.createElement('code');
+    codeEl.textContent = code;
+    const langKey = String(lang || '').toLowerCase().replace(/^language-/, '');
+    if (langKey) codeEl.className = `language-${langKey}`;
+    if (window.hljs) { try { hljs.highlightElement(codeEl); } catch (_) {} }
+    pre.appendChild(codeEl);
+    box.append(head, pre);
+    return box;
+  }
+
+  function renderContentInto(container, text){
+    if (window.marked && window.DOMPurify) {
+      try {
+        const source = String(text || '');
+        const mathBlocks = [];
+        const prepared = source.replace(/\$\$([\s\S]+?)\$\$/g, (_, formula) => {
+          const token = `ZENITHMATH${mathBlocks.length}END`;
+          mathBlocks.push({ token, formula, display: true });
+          return `\n\n${token}\n\n`;
+        }).replace(/\$([^\n$]+)\$/g, (_, formula) => {
+          const token = `ZENITHMATH${mathBlocks.length}END`;
+          mathBlocks.push({ token, formula, display: false });
+          return token;
+        });
+        marked.setOptions({ gfm: true, breaks: true });
+        let html = marked.parse(prepared);
+        mathBlocks.forEach(item => {
+          let rendered = item.formula;
+          if (window.katex) {
+            try { rendered = katex.renderToString(item.formula, { throwOnError: false, displayMode: item.display }); }
+            catch (_) { rendered = escapeHtml(item.formula); }
+          } else rendered = escapeHtml(item.formula);
+          html = html.replace(item.token, rendered);
+        });
+        container.innerHTML = DOMPurify.sanitize(html, { ADD_ATTR: ['target','rel'] });
+        container.querySelectorAll('a').forEach(a => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
+        // Marked создаёт обычные <pre><code>. Превращаем их в полноценные панели с копированием и скачиванием.
+        container.querySelectorAll('pre > code').forEach(codeEl => {
+          const pre = codeEl.parentElement;
+          const langClass = Array.from(codeEl.classList).find(c => c.startsWith('language-')) || '';
+          const lang = langClass.replace('language-', '') || 'code';
+          const panel = buildCodeBlock(lang, codeEl.textContent || '');
+          pre.replaceWith(panel);
+        });
+        return;
+      } catch (err) { console.warn('Markdown renderer fallback:', err); }
+    }
+    const parts = parseContent(text);
+    parts.forEach(part => {
+      if (part.type === 'code') container.appendChild(buildCodeBlock(part.lang, part.content));
+      else if (part.content.trim() !== '') renderBlockMarkdown(container, part.content);
+    });
+  }
+
+  function addMessageToDOM(role, text, opts={}, msgIdx = -1){
+    const emptyState = document.getElementById('emptyState');
+    if (emptyState) emptyState.remove();
+
+    const { isError=false, sources=[], model='' } = opts || {};
+    const msg = document.createElement('div');
+    msg.className = 'msg ' + (role === 'user' ? 'user' : 'ai');
+
+    const avatar = document.createElement('div');
+    avatar.className = 'avatar ' + (role === 'user' ? 'user' : 'ai');
+    avatar.textContent = role === 'user' ? t('youLabel') : t('aiLabel');
+
+    const wrap = document.createElement('div');
+    wrap.className = 'msg-wrap';
+
+    const body = document.createElement('div');
+    body.className = 'msg-body' + (isError ? ' error-body' : '');
+    if (isError){
+      const p = document.createElement('p');
+      p.textContent = text;
+      body.appendChild(p);
+    } else {
+      renderContentInto(body, text);
+    }
+    wrap.appendChild(body);
+    const activeChatForMeta = getActiveChat();
+    const storedMessage = msgIdx >= 0 ? activeChatForMeta?.history?.[msgIdx] : null;
+    const stamp = storedMessage?.createdAt;
+    if (stamp) { const time = document.createElement('div'); time.className = 'message-time'; time.textContent = new Date(stamp).toLocaleString(currentLang === 'uk' ? 'uk-UA' : 'ru-RU', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', second:undefined, hourCycle:'h23' }); wrap.appendChild(time); }
+    if (model && role === 'assistant') {
+      const meta = document.createElement('div'); meta.className = 'message-meta'; meta.textContent = model;
+      wrap.appendChild(meta);
+    }
+    if (sources && sources.length && role === 'assistant') {
+      const sourceBox = document.createElement('details'); sourceBox.className = 'message-sources';
+      const summary = document.createElement('summary'); summary.textContent = `Sources (${sources.length})`; sourceBox.appendChild(summary);
+      const list = document.createElement('ol');
+      sources.forEach(src => {
+        const li = document.createElement('li'); const a = document.createElement('a');
+        a.href = src.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = src.title || src.url;
+        li.appendChild(a);
+        const metaText = [src.source, src.publishedDate].filter(Boolean).join(' · ');
+        if (metaText) { const small = document.createElement('small'); small.textContent = metaText; li.appendChild(small); }
+        list.appendChild(li);
+      });
+      sourceBox.appendChild(list); wrap.appendChild(sourceBox);
+    }
+    if (!isError && role === 'assistant' && msgIdx >= 0) {
+      const rating = document.createElement('div'); rating.className = 'msg-rating';
+      [['up','Useful'],['down','Not useful']].forEach(([value,label]) => {
+        const b = document.createElement('button'); b.type = 'button'; b.title = label; b.innerHTML = value === 'up' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3Zm0 0 4-7a3 3 0 0 1 2 3v4h5a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3Zm0 0 4 7a3 3 0 0 0 2-3v-4h5a2 2 0 0 0 2-2l-2-7a2 2 0 0 0-2-2H7"/></svg>'; 
+        if (storedMessage?.rating === value) b.classList.add('active');
+        b.addEventListener('click', () => { const c = getActiveChat(); if (!c?.history[msgIdx]) return; c.history[msgIdx].rating = c.history[msgIdx].rating === value ? '' : value; saveData(); renderCurrentChat(); });
+        rating.appendChild(b);
+      });
+      wrap.appendChild(rating);
+    }
+
+    if (!isError) {
+      const actions = document.createElement('div');
+      actions.className = 'msg-actions';
+      
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'msg-action-btn';
+      copyBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>${t('copy')}</span>`;
+      copyBtn.addEventListener('click', () => {
+        navigator.clipboard.writeText(text).then(() => {
+          const label = copyBtn.querySelector('span');
+          label.textContent = t('copied');
+          setTimeout(() => { label.textContent = t('copy'); }, 1500);
+        });
+      });
+      actions.appendChild(copyBtn);
+
+      if (role === 'user' && msgIdx !== -1) {
+        const editMsgBtn = document.createElement('button');
+        editMsgBtn.className = 'msg-action-btn';
+        editMsgBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>${t('edit')}</span>`;
+        editMsgBtn.addEventListener('click', () => {
+          const currentChat = getActiveChat();
+          input.value = text;
+          input.focus();
+          currentChat.branches = currentChat.branches || [];
+          currentChat.branches.push({ savedAt: Date.now(), history: JSON.parse(JSON.stringify(currentChat.history)) });
+          currentChat.history = currentChat.history.slice(0, msgIdx);
+          saveData();
+          renderCurrentChat();
+        });
+        actions.appendChild(editMsgBtn);
+      }
+
+      const currentChat = getActiveChat();
+      if(role==='assistant' && msgIdx>=0){const fav=document.createElement('button');fav.className='msg-action-btn';fav.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3z"/></svg><span>${storedMessage?.favorite?'Убрать из избранного':'В избранное'}</span>`;fav.addEventListener('click',()=>{const c=getActiveChat();c.history[msgIdx].favorite=!c.history[msgIdx].favorite;saveData();renderCurrentChat();});actions.appendChild(fav);}
+      const isLastAi = role === 'assistant' && msgIdx === currentChat.history.length - 1;
+      if (isLastAi) {
+        const retryBtn = document.createElement('button');
+        retryBtn.className = 'msg-action-btn';
+        retryBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg><span>${t('regenerate')}</span>`;
+        retryBtn.addEventListener('click', async () => {
+          if (busy) return;
+          currentChat.branches = currentChat.branches || [];
+          currentChat.branches.push({ savedAt: Date.now(), history: JSON.parse(JSON.stringify(currentChat.history)) });
+          currentChat.history.pop();
+          saveData();
+          renderCurrentChat();
+          
+          const lastUserMsg = currentChat.history[currentChat.history.length - 1];
+          if (lastUserMsg) {
+            busy = true;
+            sendBtn.disabled = true;
+            stopBtn.style.display = 'inline-flex';
+            addTyping();
+            try {
+              const searchMode = lastUserMsg.searchMode || classifySearch(lastUserMsg.content);
+              const result = await callApi(lastUserMsg.content, currentChat, searchMode);
+              removeTyping();
+              currentChat.history.push({ role: 'assistant', content: result.text, sources: result.sources || [], model: result.model || '', provider: result.provider || '', providerLabel: result.providerLabel || '', createdAt: Date.now() });
+              saveData();
+              renderCurrentChat();
+            } catch (err) {
+              removeTyping();
+              addMessageToDOM('ai', err && err.message ? err.message : t('errorReply'), { isError: true });
+            } finally {
+              busy = false;
+              activeRequestController = null;
+              stopBtn.style.display = 'none';
+              sendBtn.disabled = false;
+            }
+          }
+        });
+        actions.appendChild(retryBtn);
+      }
+      if (role === 'assistant' && msgIdx >= 0 && storedMessage?.incomplete && isLastAi) {
+        const continueBtn=document.createElement('button'); continueBtn.type='button'; continueBtn.className='continue-answer-btn'; continueBtn.textContent='↳ Продолжить ответ';
+        continueBtn.addEventListener('click',()=>continueAnswer(msgIdx)); actions.appendChild(continueBtn);
+        const note=document.createElement('div'); note.className='incomplete-note'; note.textContent='Ответ был прерван. Можно продолжить с этого места.'; wrap.appendChild(note);
+      }
+
+      wrap.appendChild(actions);
+      const ratingEl=wrap.querySelector('.msg-rating'); if(ratingEl){const footer=document.createElement('div');footer.className='msg-footer';footer.appendChild(actions);footer.appendChild(ratingEl);wrap.appendChild(footer);}
+    }
+
+    msg.appendChild(avatar);
+    msg.appendChild(wrap);
+    chatCol.appendChild(msg);
+    chatWrap.scrollTop = chatWrap.scrollHeight;
+    return body;
+  }
+
+  function addTyping(label){
+    if (!label) label = t('aiThinking');
+    const emptyState = document.getElementById('emptyState');
+    if (emptyState) emptyState.remove();
+    const msg = document.createElement('div');
+    msg.className = 'msg ai';
+    msg.id = 'typingMsg';
+    const avatar = document.createElement('div');
+    avatar.className = 'avatar ai';
+    avatar.textContent = t('aiLabel');
+    const body = document.createElement('div');
+    body.className = 'msg-body';
+    body.innerHTML = `<div class="typing"><div class="typing-dots"><span></span><span></span><span></span></div><span class="typing-text">${label}</span></div>`;
+    msg.appendChild(avatar);
+    msg.appendChild(body);
+    chatCol.appendChild(msg);
+    chatWrap.scrollTop = chatWrap.scrollHeight;
+  }
+
+  function updateTypingText(label){
+    const el = document.querySelector('#typingMsg .typing-text');
+    if (el) el.textContent = label;
+  }
+
+  function removeTyping(){
+    const el = document.getElementById('typingMsg');
+    if (el) el.remove();
+  }
+
+  /* ---- WEB SEARCH: general search and news are separate ---- */
+  async function searchTavily(query, topic = 'general') {
+    const tavilyKey = getApiConfig().tavilyKey;
+    if (!tavilyKey) return { text: '', sources: [] };
+    const response = await fetchWithTimeout('https://api.tavily.com/search', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ api_key: tavilyKey, query, search_depth: 'advanced', topic, max_results: 6, include_answer: true, include_raw_content: false })
+    }, 22000);
+    if (!response.ok) throw new Error(`Tavily ${response.status}: ${await response.text().catch(() => '')}`);
+    const data = await response.json();
+    const sources = (data.results || []).map(r => ({ title: r.title || r.url, url: r.url, source: r.source || (() => { try { return new URL(r.url).hostname; } catch (_) { return ''; } })(), publishedDate: r.published_date || r.publishedDate || '' })).filter(x => x.url);
+    const text = [data.answer ? `Search summary: ${data.answer}` : '', ...(data.results || []).map(r => `SOURCE: ${r.title || ''}\nURL: ${r.url || ''}\nDATE: ${r.published_date || 'Date not provided'}\nCONTENT: ${r.content || ''}`)].filter(Boolean).join('\n\n');
+    return { text, sources };
+  }
+
+  async function searchGNews(query) {
+    const gnewsKey = getApiConfig().gnewsKey;
+    if (!gnewsKey) return { text: '', sources: [] };
+    const url = `https://gnews.io/api/v4/search?q=${encodeURIComponent(query)}&lang=${currentLang}&max=5&apikey=${encodeURIComponent(gnewsKey)}`;
+    const response = await fetchWithTimeout(url, {}, 18000);
+    if (!response.ok) throw new Error(`GNews ${response.status}`);
+    const data = await response.json();
+    const articles = data.articles || [];
+    return {
+      text: articles.map(a => `NEWS: ${a.title}\nURL: ${a.url}\nDATE: ${a.publishedAt || 'Date not provided'}\nCONTENT: ${a.description || a.content || ''}`).join('\n\n'),
+      sources: articles.map(a => ({ title: a.title, url: a.url, source: a.source?.name || 'GNews', publishedDate: a.publishedAt || '' })).filter(x => x.url)
+    };
+  }
+
+  async function searchWeb(query, searchMode = 'general') {
+    const topic = searchMode === 'news' ? 'news' : 'general';
+    const tasks = [searchTavily(query, topic)];
+    if (searchMode === 'news' && currentUser?.code === 'Dev') tasks.push(searchGNews(query));
+    const settled = await Promise.allSettled(tasks);
+    const results = settled.filter(x => x.status === 'fulfilled').map(x => x.value);
+    const sources = results.flatMap(x => x.sources || []).filter((x, i, arr) => x.url && arr.findIndex(y => y.url === x.url) === i);
+    const text = results.map(x => x.text).filter(Boolean).join('\n\n');
+    if (!text && settled.some(x => x.status === 'rejected')) throw new Error('Web search failed: ' + settled.filter(x => x.status === 'rejected').map(x => x.reason?.message || 'network error').join('; '));
+    return { text, sources };
+  }
+
+  async function callApi(userQuery, chat, searchMode = 'none') {
+    const cfg = getApiConfig();
+    if (!cfg.groqKey && !cfg.openrouterKey && !cfg.feloKey) throw new Error('Open AI settings and add a Groq, OpenRouter or Felo.ai API key.');
+    let web = { text: '', sources: [] };
+    if (searchMode && searchMode !== 'none') {
+      updateTypingText(t('searchingWeb'));
+      try { web = await searchWeb(userQuery, searchMode); }
+      catch (error) { console.warn('Search unavailable:', error); web.error = error.message; }
+    }
+    updateTypingText(t('formingAnswer'));
+    updateChatMemory(chat);
+    const targetLanguageName = detectResponseLanguage(userQuery, cfg);
+    const mode = chat?.mode || modeSelect?.value || 'smart';
+    const modeInstruction = ({quick:'Отвечай быстро и кратко, без лишних пояснений.',smart:'Давай сбалансированный, понятный и точный ответ.',deep:'Проведи глубокий анализ: разбери задачу по этапам, проверь допущения, сравни варианты и обозначь ограничения.',code:'Работай как опытный программист: анализируй требования, пиши рабочий код, объясняй изменения и учитывай крайние случаи.'})[mode] || '';
+    const systemPrompt = `You are Zenith AI. Be accurate, clear, and helpful. ${modeInstruction} Reply in ${targetLanguageName}. Never invent facts. When using web data, cite claims with source titles or numbered references like [1], and do not claim sources say things they do not say. If web search failed or returned no results, say that clearly. ${web.text ? `\n\n[WEB SEARCH RESULTS - ${searchMode}]\n${web.text}\n\nUse these sources and prefer recent publication dates.` : ''} ${web.error ? `\nWeb search error: ${web.error}` : ''}`;
+    const context = buildContextMessages(chat);
+    // Avoid sending the current message twice when the chat history already includes it.
+    const formattedMsgs = [{ role: 'system', content: systemPrompt }, ...context.map(m => ({ role: m.role === 'system' ? 'system' : m.role, content: m.content }))];
+    if (pendingImageData && formattedMsgs.length) { const last=formattedMsgs[formattedMsgs.length-1]; last.content=[{type:'text',text:last.content},{type:'image_url',image_url:{url:pendingImageData.dataUrl}}]; }
+    const result = await callSmartModel(formattedMsgs, userQuery, cfg, !!pendingImageData);
+    return { text: result.text, sources: web.sources || [], model: result.model || '', provider: result.provider || '', providerLabel: result.providerLabel || '' };
+  }
+
+  async function fetchWithTimeout(url, options = {}, timeoutMs = 30000) {
+    const controller = new AbortController(); const timer=setTimeout(()=>controller.abort(),timeoutMs);
+    const provider=url.includes('tavily')?'tavily':url.includes('gnews')?'gnews':'other'; const started=performance.now(); let ok=false;
+    try{const response=await fetch(url,{...options,signal:controller.signal});ok=response.ok;return response;}
+    finally{clearTimeout(timer);if(provider!=='other')recordApiStat(provider,performance.now()-started,ok)}
+  }
+
+  function choosePrimaryModel(userQuery, cfg) {
+    const mode = cfg.modelMode || 'auto';
+    if (mode === 'gpt20') return { provider: 'groq', model: MODEL_IDS.groqFast };
+    if (mode === 'gpt120') return { provider: 'groq', model: MODEL_IDS.groqSmart };
+    if (mode === 'nemotron') return { provider: 'openrouter', model: MODEL_IDS.openrouter };
+
+    const q = (userQuery || '').toLowerCase();
+    const complexHints = [
+      'debug', 'код', 'code', 'программ', 'javascript', 'python', 'html', 'css',
+      'разбер', 'проанализ', 'документ', 'сравни', 'почему', 'докажи', 'задач',
+      'архитект', 'алгоритм', 'ошибк', 'исправ', 'рефактор', 'подробно'
+    ];
+    const useAdvanced = q.length > 500 || complexHints.some(x => q.includes(x));
+    return { provider: 'groq', model: useAdvanced ? MODEL_IDS.groqSmart : MODEL_IDS.groqFast };
+  }
+
+  async function streamCompletion(url, headers, messages, model, onChunk, provider) {
+    const startedAt=performance.now(); let statOk=false;
+    activeRequestController = new AbortController();
+    const timeout = setTimeout(() => activeRequestController?.abort(), 60000);
+    try {
+      const response = await fetch(url, {
+        method: 'POST', headers,
+        body: JSON.stringify({ messages, model, temperature: 0.35, max_tokens: 4096, stream: true }),
+        signal: activeRequestController.signal
+      });
+      if (!response.ok) {
+        const detail = await response.text().catch(() => '');
+        const err = new Error(`${response.status}: ${detail.slice(0, 220)}`); err.status = response.status; throw err;
+      }
+      if (!response.body || !response.body.getReader) {
+        const data = await response.json();
+        const answer=data.choices?.[0]?.message?.content?.trim() || '';
+        if(answer){interruptedPartialAnswer=answer;statOk=true;}
+        return answer;
+      }
+      const reader = response.body.getReader(); const decoder = new TextDecoder(); let buffer = '', answer = '';
+      while (true) {
+        const { value, done } = await reader.read(); if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n'); buffer = lines.pop() || '';
+        for (const line of lines) {
+          const clean = line.trim(); if (!clean.startsWith('data:')) continue;
+          const payload = clean.slice(5).trim(); if (payload === '[DONE]') continue;
+          try {
+            const data = JSON.parse(payload); const delta = data.choices?.[0]?.delta?.content || '';
+            if (delta) { answer += delta; interruptedPartialAnswer=answer; onChunk?.(answer); }
+          } catch (_) {}
+        }
+      }
+      if (!answer.trim()) throw new Error('The model returned an empty answer.');
+      statOk=true; return answer.trim();
+    } finally {
+      recordApiStat(provider||'ai',performance.now()-startedAt,statOk);
+      clearTimeout(timeout);
+    }
+  }
+
+  async function fetchGroq(messages, model, apiKey, onChunk) {
+    return streamCompletion('https://api.groq.com/openai/v1/chat/completions', { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` }, messages, model, onChunk, 'groq');
+  }
+  async function fetchOpenRouter(messages, model, apiKey, onChunk) {
+    return streamCompletion('https://openrouter.ai/api/v1/chat/completions', { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}`, 'HTTP-Referer': location.href, 'X-Title': 'Zenith AI' }, messages, model, onChunk, 'openrouter');
+  }
+  async function fetchFelo(messages, model, apiKey, onChunk) {
+    return streamCompletion('https://openapi.felo.ai/api/v1/chat/completions', { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` }, messages, model, onChunk, 'felo');
+  }
+
+  async function callSmartModel(messages, userQuery, cfg, hasImage=false) {
+    const activeMode = modeSelect?.value || 'smart';
+    let primary;
+    if (hasImage) {
+      primary = cfg.openrouterKey
+        ? { provider:'openrouter', model:'google/gemini-2.0-flash-001' }
+        : { provider:'groq', model:'meta-llama/llama-4-scout-17b-16e-instruct' };
+    } else {
+      primary = (activeMode === 'quick' && cfg.modelMode !== 'felo')
+        ? { provider:'groq', model:MODEL_IDS.groqFast }
+        : choosePrimaryModel(userQuery, cfg);
+    }
+    const candidates = [primary];
+    if (hasImage) {
+      if (primary.provider === 'openrouter' && cfg.groqKey) candidates.push({provider:'groq',model:'meta-llama/llama-4-scout-17b-16e-instruct'});
+      if (primary.provider === 'groq' && cfg.openrouterKey) candidates.push({provider:'openrouter',model:'google/gemini-2.0-flash-001'});
+    } else {
+      if (primary.provider !== 'felo' && cfg.feloKey) candidates.push({provider:'felo',model:MODEL_IDS.feloDefault});
+      if (primary.provider !== 'openrouter' && cfg.openrouterKey) candidates.push({provider:'openrouter',model:MODEL_IDS.openrouter});
+      if (cfg.groqKey && primary.model !== MODEL_IDS.groqSmart) candidates.push({provider:'groq',model:MODEL_IDS.groqSmart});
+      if (cfg.groqKey && primary.model !== MODEL_IDS.groqFast) candidates.push({provider:'groq',model:MODEL_IDS.groqFast});
+    }
+    const available = candidates.filter(c => {
+      if (c.provider === 'groq') return !!cfg.groqKey;
+      if (c.provider === 'openrouter') return !!cfg.openrouterKey;
+      if (c.provider === 'felo') return !!cfg.feloKey && !hasImage;
+      return false;
+    });
+    const errors = [];
+    for (const candidate of available) {
+      const label = candidate.provider === 'groq'
+        ? (candidate.model.includes('llama-4-scout') ? 'Groq · Llama 4 Scout Vision' : candidate.model === MODEL_IDS.groqFast ? 'Groq · GPT-OSS 20B' : 'Groq · GPT-OSS 120B')
+        : candidate.provider === 'felo'
+          ? `Felo.ai · ${candidate.model}`
+          : (candidate.model.includes('gemini') ? 'OpenRouter · Gemini Vision' : 'OpenRouter · Nemotron 3 Ultra');
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          activeProviderLabel = label;
+          updateTypingText(`Сейчас отвечает: ${label} · ${attempt ? 'повторная попытка' : 'генерация'}…`);
+          const onChunk = text => updateStreamingText(text);
+          let answer;
+          if (candidate.provider === 'groq') answer = await fetchGroq(messages, candidate.model, cfg.groqKey, onChunk);
+          else if (candidate.provider === 'felo') answer = await fetchFelo(messages, candidate.model, cfg.feloKey, onChunk);
+          else answer = await fetchOpenRouter(messages, candidate.model, cfg.openrouterKey, onChunk);
+          return { text: answer, model: candidate.model, provider: candidate.provider, providerLabel: candidate.provider === 'groq' ? 'Groq' : candidate.provider === 'felo' ? 'Felo.ai' : 'OpenRouter' };
+        } catch (error) {
+          console.warn(`${label} failed:`, error);
+          errors.push(`${label}: ${friendlyApiError(error)}`);
+          if (attempt === 0 && (error.name === 'AbortError' || !error.status || error.status >= 500 || error.status === 429)) await new Promise(r => setTimeout(r, 650));
+          else break;
+        }
+      }
+    }
+    throw new Error(errors.length ? errors.join('\n') : 'No configured AI model is available. Check API settings.');
+  }
+
+  function friendlyApiError(error) {
+    if (error?.name === 'AbortError') return 'request timed out. Try again.';
+    const status = error?.status || Number(String(error?.message || '').match(/\b(401|402|403|404|429|5\d\d)\b/)?.[0]);
+    if (status === 401 || status === 403) return 'API key rejected. Check the key in Settings.';
+    if (status === 402) return 'provider requires credits or billing for this request.';
+    if (status === 429) return 'free request limit reached. Wait or use another model.';
+    if (status >= 500) return 'provider is temporarily unavailable.';
+    if (!navigator.onLine) return 'no internet connection.';
+    return String(error?.message || 'unknown API error').slice(0, 180);
+  }
+
+  function updateStreamingText(text) {
+    const el = document.querySelector('#typingMsg .typing-text');
+    if (el) { el.textContent = `${activeProviderLabel ? `Сейчас отвечает: ${activeProviderLabel}\n\n` : ''}${text}`; el.style.whiteSpace = 'pre-wrap'; }
+    const msg = document.getElementById('typingMsg'); if (msg) chatWrap.scrollTop = chatWrap.scrollHeight;
+  }
+
+  async function send(){
+    if (!currentUser) {
+      authModal.classList.add('active');
+      return;
+    }
+
+    const fullText = input.value.trim();
+    if ((!fullText && !attachedFile) || busy) return;
+
+    const manualSearchToggle = fullText.startsWith('/');
+    const cleanText = manualSearchToggle ? fullText.replace(/^\/\s*/, '') : fullText;
+    if (!cleanText && !attachedFile && manualSearchToggle) return;
+
+    const isSearchNeeded = manualSearchToggle || needsWebSearch(cleanText);
+    const currentFile = attachedFile;
+    const imageForRequest = pendingImageData;
+    const messageContent = buildMessageWithFile(cleanText, currentFile);
+    const originalInputValue = input.value;
+    const currentChat = getActiveChat();
+    if (!currentChat) return;
+
+    input.blur();
+    busy = true;
+    sendBtn.disabled = true;
+    stopBtn.style.display = 'inline-flex';
+    attachBtn.disabled = true;
+
+    if (currentChat.history.length === 0) {
+      const titleSource = cleanText || (currentFile ? currentFile.name : t('newChat'));
+      currentChat.title = titleSource.length > 25 ? titleSource.substring(0, 25) + '...' : titleSource;
+      renderSidebarChats();
+    }
+
+    currentChat.mode = modeSelect.value;
+    const userMessage = {
+      role: 'user', content: messageContent, createdAt: Date.now(),
+      searchMode: manualSearchToggle ? (classifySearch(cleanText) === 'news' ? 'news' : 'general') : classifySearch(cleanText)
+    };
+    currentChat.history.push(userMessage);
+    saveData();
+    renderCurrentChat();
+    addTyping();
+
+    try {
+      interruptedPartialAnswer = '';
+      pendingImageData = imageForRequest;
+      const result = await callApi(messageContent, currentChat,
+        isSearchNeeded ? (manualSearchToggle ? (classifySearch(cleanText) === 'news' ? 'news' : 'general') : classifySearch(cleanText)) : 'none');
+      removeTyping();
+      currentChat.history.push({ role: 'assistant', content: result.text, sources: result.sources || [], model: result.model || '', provider: result.provider || '', providerLabel: result.providerLabel || '', createdAt: Date.now() });
+      saveData();
+
+      // Clear only the draft that was actually sent. Text typed during generation stays untouched.
+      if (input.value === originalInputValue) {
+        input.value = '';
+        try { sessionStorage.removeItem('zenith_unsent_draft'); } catch (_) {}
+        input.style.height = '24px';
+        updateWebSearchState();
+      }
+      if (attachedFile === currentFile && pendingImageData === imageForRequest) clearAttachedFile();
+      renderCurrentChat();
+    } catch (err) {
+      removeTyping();
+      if (err?.name === 'AbortError' && interruptedPartialAnswer.trim()) {
+        currentChat.history.push({role:'assistant',content:interruptedPartialAnswer.trim(),incomplete:true,provider:activeProviderLabel||'',providerLabel:activeProviderLabel||'',createdAt:Date.now()});
+        saveData(); renderCurrentChat();
+      } else {
+        const failedIndex = currentChat.history.indexOf(userMessage);
+        if (failedIndex !== -1) currentChat.history.splice(failedIndex, 1);
+        saveData(); renderCurrentChat();
+        if (input.value === originalInputValue) { input.focus(); input.style.height='24px'; input.style.height=Math.min(input.scrollHeight,160)+'px'; }
+        const errorMessage = err && err.message ? err.message : t('errorReply');
+        addMessageToDOM('ai', `${errorMessage}\n\nВаш запрос остался в поле ввода. Можно сразу повторить отправку.`, { isError: true });
+      }
+    } finally {
+      pendingImageData = attachedFile ? imageForRequest : null;
+      busy = false;
+      activeRequestController = null;
+      activeProviderLabel = '';
+      stopBtn.style.display = 'none';
+      sendBtn.disabled = false;
+      attachBtn.disabled = false;
+    }
+  }
+
+  async function continueAnswer(messageIndex){
+    const chat=getActiveChat(); if(!chat||busy)return;
+    const partial=chat.history[messageIndex]; if(!partial?.incomplete)return;
+    busy=true; sendBtn.disabled=true; stopBtn.style.display='inline-flex'; addTyping('Продолжаю ответ…');
+    interruptedPartialAnswer='';
+    try{
+      const result=await callApi('Продолжи предыдущий ответ с того места, где он оборвался. Не повторяй уже написанное.',chat,'none');
+      removeTyping(); partial.content=(partial.content||'').trimEnd()+'\n\n'+result.text; partial.incomplete=false;
+      partial.model=result.model||partial.model||''; partial.provider=result.provider||partial.provider||''; partial.providerLabel=result.providerLabel||partial.providerLabel||''; partial.createdAt=Date.now();
+      saveData(); renderCurrentChat();
+    }catch(err){
+      removeTyping();
+      if(err?.name==='AbortError'&&interruptedPartialAnswer.trim()){
+        partial.content=(partial.content||'').trimEnd()+'\n\n'+interruptedPartialAnswer.trim(); partial.incomplete=true; saveData(); renderCurrentChat();
+      }else addMessageToDOM('ai',err?.message||t('errorReply'),{isError:true});
+    }finally{busy=false;activeRequestController=null;activeProviderLabel='';stopBtn.style.display='none';sendBtn.disabled=false;}
+  }
+
+  function hasAnyApiKey() {
+    const cfg = getApiConfig();
+    return Boolean(cfg.groqKey || cfg.openrouterKey || cfg.feloKey);
+  }
+
+  function ensureApiSetup() {
+    if (!hasAnyApiKey()) {
+      document.body.classList.add('api-first-run');
+      openApiSettings();
+    }
+  }
+
+  init();
+  // First-run sequence: access profile first, API configuration second.
+  if (currentUser) ensureApiSetup();
+</script>
+
+</body>
+</html>
