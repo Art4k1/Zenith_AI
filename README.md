@@ -1,1 +1,1 @@
-# Zenith-AI
+# Zenith_AI
