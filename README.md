@@ -25,7 +25,7 @@ An AI-powered web application for conversations, research, file analysis, and co
 - **Chat Management** – rename, pin, archive, and organize conversations.
 - **Folders** – keep your conversations organized.
 - **Response Modes** – Quick, Smart, Deep, and Code.
-- **Multilingual Interface** – support for 11 languages.
+- **Multilingual Interface** – support for 3 languages (EN , RU , UA).
 - **Themes** – light and dark modes.
 - **Chat Export** – save conversations as TXT files.
 
